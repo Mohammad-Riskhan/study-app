@@ -16,7 +16,7 @@ export default function TimetableScreen() {
             Weekly Timetable
           </Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary, fontSize: typography.sm }]}>
-            Class & study slots grouped by day
+            School, tuition & study slots grouped by day
           </Text>
         </View>
 
@@ -41,7 +41,7 @@ export default function TimetableScreen() {
                 style={[
                   styles.dayText,
                   {
-                    color: idx === 1 ? '#FFFFFF' : colors.textSecondary,
+                    color: idx === 1 ? colors.onPrimary : colors.textSecondary,
                     fontSize: typography.xs,
                   },
                 ]}
@@ -69,11 +69,11 @@ export default function TimetableScreen() {
               09:00 AM – 11:00 AM
             </Text>
             <Text style={[styles.locationText, { color: colors.textSecondary, fontSize: typography.xs }]}>
-              📍 Lecture Hall B
+              📍 Main Hall
             </Text>
           </View>
           <Text style={[styles.slotTitle, { color: colors.text, fontSize: typography.base, marginTop: spacing.xs }]}>
-            Software Architecture & Design
+            Combined Maths Tuition
           </Text>
         </View>
       </ScrollView>

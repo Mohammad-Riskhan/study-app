@@ -45,7 +45,7 @@ export default function SettingsScreen() {
             </View>
           </View>
           <Text style={[styles.caption, { color: colors.textSecondary, fontSize: typography.xs, marginTop: spacing.xs }]}>
-            The app automatically responds to your device's system theme.
+            The app automatically responds to your device&apos;s system theme.
           </Text>
         </View>
 
@@ -70,7 +70,7 @@ export default function SettingsScreen() {
               Storage Engine
             </Text>
             <View style={[styles.badge, { backgroundColor: colors.successLight }]}>
-              <Text style={[styles.badgeText, { color: colors.success, fontSize: typography.xs }]}>
+              <Text style={[styles.badgeText, { color: colors.successText, fontSize: typography.xs }]}>
                 SQLite (Offline-First)
               </Text>
             </View>
@@ -96,10 +96,10 @@ export default function SettingsScreen() {
             📱 About Study Planner
           </Text>
           <Text style={[styles.versionText, { color: colors.textSecondary, fontSize: typography.sm, marginTop: spacing.xs }]}>
-            Version 1.0.0 (Phase 1 Foundation)
+            Version 1.0.0
           </Text>
           <Text style={[styles.aboutText, { color: colors.textSecondary, fontSize: typography.xs, marginTop: spacing.xs }]}>
-            Designed for university and A/L students to track subjects, tasks, exams, and weekly timetables.
+            Designed for A/L students to track subjects, tasks, exams, and weekly timetables.
           </Text>
         </View>
       </ScrollView>

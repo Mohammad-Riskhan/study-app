@@ -38,7 +38,7 @@ export default function TasksScreen() {
                 style={[
                   styles.filterText,
                   {
-                    color: idx === 0 ? '#FFFFFF' : colors.textSecondary,
+                    color: idx === 0 ? colors.onPrimary : colors.textSecondary,
                     fontSize: typography.xs,
                   },
                 ]}
@@ -63,16 +63,16 @@ export default function TasksScreen() {
         >
           <View style={styles.cardHeader}>
             <Text style={[styles.taskTitle, { color: colors.text, fontSize: typography.base }]}>
-              Complete Lab Sheet 4
+              Finish mechanics tute
             </Text>
             <View style={[styles.priorityBadge, { backgroundColor: colors.warningLight }]}>
-              <Text style={[styles.priorityText, { color: colors.warning, fontSize: typography.xs }]}>
+              <Text style={[styles.priorityText, { color: colors.warningText, fontSize: typography.xs }]}>
                 Medium
               </Text>
             </View>
           </View>
           <Text style={[styles.subjectTag, { color: colors.primary, fontSize: typography.xs, marginTop: spacing.xs }]}>
-            📚 Data Structures & Algorithms
+            📚 Physics
           </Text>
           <Text style={[styles.dueText, { color: colors.textSecondary, fontSize: typography.xs, marginTop: spacing.xs }]}>
             ⏰ Due tomorrow at 11:59 PM

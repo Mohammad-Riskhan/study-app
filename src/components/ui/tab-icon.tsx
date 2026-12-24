@@ -1,15 +1,18 @@
 import { Ionicons } from '@expo/vector-icons';
+import type { ComponentProps } from 'react';
 import { ColorValue, StyleSheet, View } from 'react-native';
+
+type IoniconProps = ComponentProps<typeof Ionicons>;
 
 export type TabIconName = 'today' | 'tasks' | 'exams' | 'timetable' | 'settings';
 
 interface TabIconProps {
   name: TabIconName;
   focused: boolean;
-  color?: ColorValue;
+  color: ColorValue;
 }
 
-const ICON_CONFIG: Record<TabIconName, { active: string; inactive: string }> = {
+const ICON_CONFIG: Record<TabIconName, { active: IoniconProps['name']; inactive: IoniconProps['name'] }> = {
   today: { active: 'sunny', inactive: 'sunny-outline' },
   tasks: { active: 'checkbox', inactive: 'checkbox-outline' },
   exams: { active: 'school', inactive: 'school-outline' },
@@ -19,7 +22,8 @@ const ICON_CONFIG: Record<TabIconName, { active: string; inactive: string }> = {
 
 export function TabIcon({ name, focused, color }: TabIconProps) {
   const iconName = focused ? ICON_CONFIG[name].active : ICON_CONFIG[name].inactive;
-  const iconColor = color ?? '#2563EB';
+  // React Native also allows numeric colours, which the icon types leave out.
+  const iconColor = color as IoniconProps['color'];
 
   return (
     <View style={styles.container}>
