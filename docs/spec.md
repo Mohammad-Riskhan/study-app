@@ -31,36 +31,22 @@ Principles:
 
 ## 2. What exists today
 
-Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router with typed routes, React Compiler on. `npx tsc --noEmit` passes.
+Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router with typed routes, React Compiler on. P2 is complete.
 
 | Area | State |
 | --- | --- |
-| Tab navigation (Today, Tasks, Exams, Timetable, Settings) | Working |
-| Theme tokens, light and dark, following the system | Working |
-| Today | Real date; the summary and empty state are fixed text |
-| Tasks, Exams, Timetable | Layout previews with one hard-coded card each; filters and day pills cannot be tapped |
-| Settings | Static information |
-| Subjects (card, add modal, hook, service) | Built on in-memory mock data, but no screen uses it |
-| Domain types: Subject, Task, Exam, Topic, TimetableSlot | Defined in `src/types/index.ts`, not used yet |
-| SQLite and repositories | README plans only; `expo-sqlite` is not installed |
-| Reminders, tests, ESLint config | Not started |
+| Tab navigation, light and dark theme | Working |
+| Subjects and units: add, edit, rate, delete | Working, saved in SQLite. Opened from Settings |
+| Today | Real date that updates at midnight; the summary and empty state are fixed text |
+| Tasks, Exams, Timetable | Layout previews with one example card each; filters and day pills cannot be tapped |
+| Lint, layer rules, tests, GitHub Actions | Set up |
+| Reminders | Not started |
 
-### 2.1 Fix before building on top
+### 2.1 Known gaps
 
-| # | Issue | Fix |
-| --- | --- | --- |
-| 1 | `Subject` is defined twice (`types/index.ts` and `types/subject.ts`) with different fields | Keep `types/index.ts`; make the task count a separate query result type |
-| 2 | Two `EmptyState` components | Keep `components/EmptyState.tsx`, delete `components/subjects/empty-state.tsx` |
-| 3 | Tanglish text on Today and in `EmptyState` | Change to English: "What should I do now?", "All clear!" |
-| 4 | University examples in mock data, placeholders and Settings | Use A/L subjects and wording |
-| 5 | Subject card and modal use fixed light colours, so they look wrong in dark mode | Use `useTheme()` |
-| 6 | Settings says data is stored in SQLite, but nothing is stored yet | Make it true in P2 |
-| 7 | Subject UI says "assignments", the rest of the app says "tasks" | Use "tasks" everywhere |
-| 8 | `isOverdue()` looks only at the date, so completed tasks would count as overdue | Check task status too |
-| 9 | Today's date can be stale after midnight | Refresh at midnight and when the app returns to the foreground |
-| 10 | Weak contrast: warning and success badge text in light mode, white text on the dark-mode primary colour | Add darker text tokens and an `onPrimary` token; target 4.5:1 |
-| 11 | `expo-vector-icons.d.ts` types every icon name as plain `string`, so typos are not caught | Remove the file if the package's own types compile |
-| 12 | Web settings, template README, `global.css`, `collapsible`, `external-link` and several unused packages | Remove what is still unused after P2 |
+- The example cards in Tasks, Exams and Timetable must go before a release (P3 and P4).
+- A unit cannot be renamed or reordered yet; delete it and add it again.
+- "+ New subject" inside pickers comes with the first picker, in P3.
 
 ### 2.2 Repository
 
@@ -201,7 +187,8 @@ Layers, import rules, error handling and git workflow are described in [architec
 src/app/
   _layout.tsx           database provider, theme, stack
   (tabs)/               the five existing tabs
-  subjects/index.tsx    subjects/new.tsx    subjects/[id].tsx  (units and papers)
+  subjects/index.tsx    subjects/new.tsx
+  subjects/[id]/        index.tsx (units, later papers), edit.tsx
   task/new.tsx          task/[id].tsx
   exam/new.tsx          exam/[id].tsx
   slot/new.tsx          slot/[id].tsx
@@ -217,12 +204,12 @@ Tables with an `id` use a UUID and also have `created_at` and `updated_at`.
 | Table | Columns | Phase |
 | --- | --- | --- |
 | `subjects` | id, name, color | P2 |
-| `settings` | key, value | P2 |
 | `units` | id, subject_id, name, position, confidence | P2 |
 | `tasks` | id, subject_id, title, notes, due_date, priority, status, completed_at, estimate_minutes, snoozed_until, reminder_ids | P3 |
 | `exams` | id, subject_id, title, type, exam_date, location, reminder_ids | P4 |
 | `exam_units` | exam_id, unit_id, is_revised, snoozed_until | P4 |
 | `timetable_slots` | id, type, subject_id (optional), title, day_of_week (0 = Sunday), start_time, end_time, location, reminder_ids | P4 |
+| `settings` | key, value | P5 |
 | `study_sessions` | id, subject_id, task_id, unit_id, started_at, planned_minutes, ended_at | P5 |
 | `missed_classes` | id, slot_id, date, task_id | P6 |
 | `paper_attempts` | id, subject_id, year, type, part, marks, total_marks, done_at | P6 |
@@ -246,8 +233,8 @@ Rules:
 
 | Phase | Scope | Done when |
 | --- | --- | --- |
-| **P1** Foundation | Tabs, theme, types | Built; section 2.1 clean-up remains |
-| **P2** Data and subjects | Clean-up, SQLite, migrations, subjects and units, ESLint and tests | Subjects survive an app restart; dark mode is correct |
+| **P1** Foundation | Tabs, theme, types | Done |
+| **P2** Data and subjects | Clean-up, SQLite, migrations, subjects and units, ESLint and tests | Done in code and tests; still to be checked on real phones |
 | **P3** Tasks and Today | Task screens, first Now card using tasks only | A new task shows on Today, and completing it brings up the next one |
 | **P4** Timetable and exams | Slots, exams, unit revision, full Now card rules | The section 3.1 example passes as a test |
 | **P5** Reminders and focus | Notifications, focus sessions, theme choice | Editing or deleting an item leaves no old reminder behind |
