@@ -1,6 +1,8 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
+import { onDataChanged } from './data-changed';
+
 /**
  * Loads data when the screen gains focus and after each write.
  * `load` must be memoised, or the query repeats on every render.
@@ -22,6 +24,7 @@ export function useFocusedQuery<T>(load: () => Promise<T>) {
   useFocusEffect(
     useCallback(() => {
       void reload();
+      return onDataChanged(() => void reload());
     }, [reload])
   );
 
