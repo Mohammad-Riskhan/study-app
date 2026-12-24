@@ -3,6 +3,9 @@ import { useCallback, useState } from 'react';
 
 import { onDataChanged } from './data-changed';
 
+/** Runs a write and reports failures. See `run` in useFocusedQuery. */
+export type RunWrite = (write: () => Promise<void>, reloadAfter?: boolean) => Promise<boolean>;
+
 /**
  * Loads data when the screen gains focus and after each write.
  * `load` must be memoised, or the query repeats on every render.
