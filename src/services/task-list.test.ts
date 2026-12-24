@@ -1,4 +1,4 @@
-import { makeTask } from '@/testing/make-task';
+import { makeTask } from '@/testing/fixtures';
 
 import { filterTasks, groupTasks } from './task-list';
 
