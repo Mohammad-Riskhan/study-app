@@ -1,133 +1,87 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTheme } from '@/hooks/use-theme';
 
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+import { EmptyState } from '@/components/empty-state';
+import { SlotRow } from '@/components/timetable/slot-row';
+import { Button } from '@/components/ui/button';
+import { ChoiceChips } from '@/components/ui/choice-chips';
+import { LoadState } from '@/components/ui/load-state';
+import { DAYS } from '@/constants/days';
+import { useNow } from '@/hooks/use-now';
+import { useSlots } from '@/hooks/use-slots';
+import { useTheme } from '@/hooks/use-theme';
+import { planDay } from '@/services/timetable';
+import { formatClock } from '@/utils/date';
 
 export default function TimetableScreen() {
-  const { colors, spacing, radius, typography } = useTheme();
+  const { colors, spacing, typography } = useTheme();
+  const today = useNow().getDay();
+  const [chosenDay, setChosenDay] = useState<number | null>(null);
+  const { slots, error, isLoading, reload } = useSlots();
+
+  if (isLoading || error) return <LoadState error={error} onRetry={reload} />;
+
+  const day = chosenDay ?? today;
+  const items = planDay(slots, day);
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]} edges={['top']}>
-      <ScrollView contentContainerStyle={[styles.container, { padding: spacing.md, paddingBottom: spacing.xl }]}>
-        <View style={styles.header}>
-          <Text style={[styles.title, { color: colors.text, fontSize: typography.xxl }]}>
-            Weekly Timetable
-          </Text>
-          <Text style={[styles.subtitle, { color: colors.textSecondary, fontSize: typography.sm }]}>
-            School, tuition & study slots grouped by day
-          </Text>
-        </View>
-
-        {/* Day selector pill preview */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.daySelector, { marginBottom: spacing.md }]}>
-          {DAYS.map((day, idx) => (
-            <View
-              key={day}
-              style={[
-                styles.dayPill,
-                {
-                  backgroundColor: idx === 1 ? colors.primary : colors.card,
-                  borderColor: colors.border,
-                  borderRadius: radius.full,
-                  paddingHorizontal: spacing.md,
-                  paddingVertical: spacing.xs + 2,
-                  marginRight: spacing.xs,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.dayText,
-                  {
-                    color: idx === 1 ? colors.onPrimary : colors.textSecondary,
-                    fontSize: typography.xs,
-                  },
-                ]}
-              >
-                {day}
-              </Text>
-            </View>
-          ))}
-        </ScrollView>
-
-        {/* Placeholder Slot Card */}
-        <View
-          style={[
-            styles.card,
-            {
-              backgroundColor: colors.card,
-              borderColor: colors.border,
-              borderRadius: radius.md,
-              padding: spacing.md,
-            },
-          ]}
+    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.background }]}>
+      <ScrollView contentContainerStyle={{ gap: spacing.sm, padding: spacing.md }}>
+        <Text
+          accessibilityRole="header"
+          style={[styles.title, { color: colors.text, fontSize: typography.xxl }]}
         >
-          <View style={styles.timeRow}>
-            <Text style={[styles.timeText, { color: colors.primary, fontSize: typography.xs }]}>
-              09:00 AM – 11:00 AM
-            </Text>
-            <Text style={[styles.locationText, { color: colors.textSecondary, fontSize: typography.xs }]}>
-              📍 Main Hall
-            </Text>
-          </View>
-          <Text style={[styles.slotTitle, { color: colors.text, fontSize: typography.base, marginTop: spacing.xs }]}>
-            Combined Maths Tuition
-          </Text>
+          Timetable
+        </Text>
+        <View style={{ marginBottom: spacing.sm }}>
+          <ChoiceChips label="Day" options={DAYS} selected={day} onSelect={setChosenDay} />
         </View>
+        {items.length === 0 && (
+          <EmptyState
+            icon="calendar-outline"
+            title="Nothing on this day"
+            message="Add school, tuition and self-study times to see your free time."
+          />
+        )}
+        {items.map((item) =>
+          item.kind === 'slot' ? (
+            <SlotRow
+              key={item.slot.id}
+              slot={item.slot}
+              onPress={() => router.push({ pathname: '/slot/[id]', params: { id: item.slot.id } })}
+            />
+          ) : (
+            <Text
+              key={`free-${item.startTime}`}
+              style={{
+                color: colors.textSecondary,
+                fontSize: typography.sm,
+                paddingHorizontal: spacing.md,
+                paddingVertical: spacing.sm,
+              }}
+            >
+              Free {formatClock(item.startTime)} – {formatClock(item.endTime)}
+            </Text>
+          )
+        )}
       </ScrollView>
+      <View style={{ padding: spacing.md }}>
+        <Button
+          label="Add class or study time"
+          onPress={() => router.push({ pathname: '/slot/new', params: { day } })}
+        />
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  screen: {
     flex: 1,
-  },
-  container: {
-    flexGrow: 1,
-  },
-  header: {
-    marginBottom: 16,
-    marginTop: 8,
   },
   title: {
     fontWeight: '800',
-    letterSpacing: -0.5,
-  },
-  subtitle: {
-    marginTop: 4,
-  },
-  daySelector: {
-    flexDirection: 'row',
-  },
-  dayPill: {
-    borderWidth: 1,
-  },
-  dayText: {
-    fontWeight: '700',
-  },
-  card: {
-    borderWidth: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  timeRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  timeText: {
-    fontWeight: '700',
-  },
-  locationText: {
-    fontWeight: '500',
-  },
-  slotTitle: {
-    fontWeight: '600',
   },
 });
-
