@@ -34,20 +34,28 @@ export interface Unit {
 
 export type Priority = 'low' | 'medium' | 'high';
 
-export type TaskStatus = 'pending' | 'completed';
-
 export interface Task {
   id: string;
   subjectId: string;
   title: string;
-  notes?: string;
+  notes: string;
   dueDate: string; // ISO string
   priority: Priority;
-  status: TaskStatus;
-  completedAt?: string; // ISO string
-  reminderIds?: string; // JSON array string of scheduled notification IDs
+  estimateMinutes: number;
+  completedAt: string | null; // ISO string; null while pending
+  snoozedUntil: string | null; // ISO string; set by "Not now"
   createdAt: string;
   updatedAt: string;
+}
+
+export type TaskInput = Pick<
+  Task,
+  'subjectId' | 'title' | 'notes' | 'dueDate' | 'priority' | 'estimateMinutes'
+>;
+
+export interface TaskWithSubject extends Task {
+  subjectName: string;
+  subjectColor: string;
 }
 
 export interface Exam {
