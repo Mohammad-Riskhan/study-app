@@ -4,18 +4,27 @@ import { useTheme } from '@/hooks/use-theme';
 
 interface ButtonProps {
   label: string;
+  /** Read out instead of the label when the label needs context. */
+  accessibilityLabel?: string;
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'danger';
   disabled?: boolean;
 }
 
-export function Button({ label, onPress, variant = 'primary', disabled = false }: ButtonProps) {
+export function Button({
+  label,
+  accessibilityLabel,
+  onPress,
+  variant = 'primary',
+  disabled = false,
+}: ButtonProps) {
   const { colors, radius, spacing, typography } = useTheme();
   const isPrimary = variant === 'primary';
   const textColor = { primary: colors.onPrimary, secondary: colors.text, danger: colors.overdue };
 
   return (
     <Pressable
+      accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}

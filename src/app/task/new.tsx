@@ -26,7 +26,6 @@ export default function NewTaskScreen() {
       initial={initial}
       subjects={subjects}
       submitLabel="Add task"
-      onNewSubject={() => router.push('/subjects/new')}
       onSubmit={async (input) => {
         const message = await save(input);
         if (!message) router.back();

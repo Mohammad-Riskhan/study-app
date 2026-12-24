@@ -1,10 +1,9 @@
 import { type ReactNode, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { Button } from '@/components/ui/button';
+import { SubjectField } from '@/components/subjects/subject-field';
 import { ChoiceChips } from '@/components/ui/choice-chips';
 import { DateTimeField } from '@/components/ui/date-time-field';
-import { useTheme } from '@/hooks/use-theme';
+import { Field, Form, TextField } from '@/components/ui/form';
 import type { Priority, Subject, TaskInput } from '@/types';
 
 const PRIORITIES: { value: Priority; label: string }[] = [
@@ -22,22 +21,12 @@ interface TaskFormProps {
   initial: Omit<TaskInput, 'subjectId'> & { subjectId: string | null };
   subjects: Subject[];
   submitLabel: string;
-  onNewSubject: () => void;
   /** Resolves to an error message to show, or null once saved. */
   onSubmit: (input: TaskInput) => Promise<string | null>;
-  /** Extra actions below the save button. */
   footer?: ReactNode;
 }
 
-export function TaskForm({
-  initial,
-  subjects,
-  submitLabel,
-  onNewSubject,
-  onSubmit,
-  footer,
-}: TaskFormProps) {
-  const { colors, radius, spacing, typography } = useTheme();
+export function TaskForm({ initial, subjects, submitLabel, onSubmit, footer }: TaskFormProps) {
   const [title, setTitle] = useState(initial.title);
   const [chosenSubjectId, setChosenSubjectId] = useState(initial.subjectId);
   const [dueDate, setDueDate] = useState(() => new Date(initial.dueDate));
@@ -68,120 +57,47 @@ export function TaskForm({
     setIsSaving(false);
   };
 
-  const label = [styles.label, { color: colors.text, fontSize: typography.sm }];
-  const input = [
-    styles.input,
-    {
-      backgroundColor: colors.card,
-      borderColor: colors.border,
-      borderRadius: radius.md,
-      color: colors.text,
-      fontSize: typography.base,
-      paddingHorizontal: spacing.md,
-    },
-  ];
-
   return (
-    <ScrollView
-      automaticallyAdjustKeyboardInsets
-      contentContainerStyle={{
-        gap: spacing.lg,
-        padding: spacing.md,
-        paddingBottom: spacing.xxl,
-      }}
-      keyboardShouldPersistTaps="handled"
-      style={{ backgroundColor: colors.background }}
+    <Form
+      error={error}
+      footer={footer}
+      isSaving={isSaving}
+      submitLabel={submitLabel}
+      onSubmit={save}
     >
-      <View style={{ gap: spacing.sm }}>
-        <Text style={label}>Title</Text>
-        <TextInput
+      <Field label="Title">
+        <TextField
           accessibilityLabel="Task title"
           autoFocus={!initial.title}
           maxLength={120}
           onChangeText={setTitle}
           placeholder="e.g. Finish mechanics tute"
-          placeholderTextColor={colors.textSecondary}
-          style={input}
           value={title}
         />
-      </View>
-
-      <View style={{ gap: spacing.sm }}>
-        <Text style={label}>Subject</Text>
-        {subjects.length > 0 && (
-          <ChoiceChips
-            label="Subject"
-            options={subjects.map(({ id, name, color }) => ({ value: id, label: name, color }))}
-            selected={subjectId}
-            onSelect={setChosenSubjectId}
-          />
-        )}
-        <Button label="New subject" variant="secondary" onPress={onNewSubject} />
-      </View>
-
-      <View style={{ gap: spacing.sm }}>
-        <Text style={label}>Due</Text>
-        <DateTimeField value={dueDate} onChange={setDueDate} />
-      </View>
-
-      <View style={{ gap: spacing.sm }}>
-        <Text style={label}>Priority</Text>
+      </Field>
+      <SubjectField subjects={subjects} selected={subjectId} onSelect={setChosenSubjectId} />
+      <Field label="Due">
+        <DateTimeField label="Due" value={dueDate} onChange={setDueDate} />
+      </Field>
+      <Field label="Priority">
         <ChoiceChips
           label="Priority"
           options={PRIORITIES}
           selected={priority}
           onSelect={setPriority}
         />
-      </View>
-
-      <View style={{ gap: spacing.sm }}>
-        <Text style={label}>How long will it take?</Text>
+      </Field>
+      <Field label="How long will it take?">
         <ChoiceChips
           label="Estimated time"
           options={ESTIMATES}
           selected={estimateMinutes}
           onSelect={setEstimateMinutes}
         />
-      </View>
-
-      <View style={{ gap: spacing.sm }}>
-        <Text style={label}>Notes (optional)</Text>
-        <TextInput
-          accessibilityLabel="Notes"
-          multiline
-          onChangeText={setNotes}
-          style={[input, styles.notes]}
-          value={notes}
-        />
-      </View>
-
-      <View style={{ gap: spacing.sm }}>
-        {error && (
-          <Text
-            accessibilityRole="alert"
-            style={{ color: colors.overdue, fontSize: typography.sm }}
-          >
-            {error}
-          </Text>
-        )}
-        <Button disabled={isSaving} label={isSaving ? 'Saving…' : submitLabel} onPress={save} />
-        {footer}
-      </View>
-    </ScrollView>
+      </Field>
+      <Field label="Notes (optional)">
+        <TextField accessibilityLabel="Notes" multiline onChangeText={setNotes} value={notes} />
+      </Field>
+    </Form>
   );
 }
-
-const styles = StyleSheet.create({
-  label: {
-    fontWeight: '600',
-  },
-  input: {
-    borderWidth: 1,
-    minHeight: 48,
-    paddingVertical: 12,
-  },
-  notes: {
-    minHeight: 88,
-    textAlignVertical: 'top',
-  },
-});

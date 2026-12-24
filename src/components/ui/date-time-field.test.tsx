@@ -12,7 +12,7 @@ it('on Android, changes the day and time separately', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const open = jest.spyOn(DateTimePickerAndroid, 'open').mockImplementation(() => {});
   const onChange = jest.fn();
-  await render(<DateTimeField value={value} onChange={onChange} />);
+  await render(<DateTimeField label="Due" value={value} onChange={onChange} />);
   const event = { nativeEvent: { timestamp: 0, utcOffset: 0 } };
 
   await fireEvent.press(screen.getByText(formatShortDate(value)));
