@@ -47,7 +47,7 @@ Arrows show which layer may import which. Any layer may also use domain types an
 | Presentation | `src/components` | Reusable UI; receives data through props | Load data |
 | Application | `src/hooks` | Load data for a screen; hold loading and error state | Contain SQL |
 | Application | `src/use-cases` *planned* | Actions that touch more than one part, such as completing a task and cancelling its reminders | Import React |
-| Domain | `src/services` | Pure rules: unit list parsing today; next action, revision pace and free time later | Read the clock, database or phone |
+| Domain | `src/services` | Pure rules: next action, task grouping, unit list parsing; revision pace and free time later | Read the clock, database or phone |
 | Domain | `src/types` | Shared types | Import from any other layer |
 | Data | `src/repositories` | The only place with SQL; converts rows to domain types | Decide business rules |
 | Data | `src/db` | Opening the database and running migrations | Be imported by screens |
@@ -68,8 +68,8 @@ src/
     ui/            generic building blocks
   hooks/           use-subjects.ts, use-theme.ts
   use-cases/       planned: complete-task.ts
-  services/        unit-list.ts; planned: next-action.ts, revision-pace.ts
-  repositories/    subject.repository.ts, unit.repository.ts
+  services/        next-action.ts, task-list.ts, unit-list.ts; planned: revision-pace.ts
+  repositories/    subject, unit and task repositories
   db/              client.ts, migrations/
   platform/        planned: notifications.ts
   types/
@@ -82,12 +82,12 @@ Naming: files in `kebab-case`, components in `PascalCase`, hooks start with `use
 
 ## 5. How data moves
 
-Completing a task from the Now card:
+Completing a task from the Now card, as it will work once reminders exist in P5. Until then, `useTasks` calls the repository directly:
 
 ```mermaid
 sequenceDiagram
   participant S as Today screen
-  participant H as useToday (hook)
+  participant H as useTasks (hook)
   participant U as completeTask (use-case)
   participant R as taskRepository
   participant N as notifications
@@ -104,6 +104,7 @@ sequenceDiagram
 
 - **State:** SQLite holds saved data, hooks hold screen state, and forms hold their own input. There is no global state library. Hooks reload after a write and when a screen gains focus.
 - **Writes go through `run()`** from `useFocusedQuery`, which reports failures and reloads the screen.
+- **Undo** is offered through `useUndo()`. The bar lives in the root layout, so it survives closing a screen; `notifyDataChanged()` then reloads whichever screen is visible.
 - **Dependencies are passed in.** A repository is created with a database, for example `createSubjectRepository(db)`, so tests can supply a temporary one. The hook gets `db` from `useSQLiteContext()`.
 - **Time is passed in** as `now`, so tests can check midnight and deadlines.
 
@@ -191,6 +192,6 @@ Reconsider feature folders if a layer grows past about 30 files, and a state lib
 
 | Today | Needed | Phase |
 | --- | --- | --- |
-| Tasks, Exams and Timetable show example cards | Repositories, hooks and forms | P3, P4 |
-| No `src/use-cases` or `src/platform` | Add with the first action that needs them | P3, P5 |
+| Exams and Timetable show example cards | Repositories, hooks and forms | P4 |
+| No `src/use-cases` or `src/platform` | Add with reminders, the first action that needs them | P5 |
 | `Exam` and `TimetableSlot` types predate the spec | Update with their tables | P4 |
