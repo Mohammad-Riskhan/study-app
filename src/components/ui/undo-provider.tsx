@@ -1,0 +1,98 @@
+import { type PropsWithChildren, useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { notifyDataChanged } from '@/hooks/data-changed';
+import { useTheme } from '@/hooks/use-theme';
+import { UndoContext, type UndoOffer } from '@/hooks/use-undo';
+
+const VISIBLE_MS = 6000;
+/** Keeps the bar above the tab bar and the button at the bottom of a screen. */
+const BOTTOM_OFFSET = 136;
+
+/** Shows the latest undo offer above every screen in the app. */
+export function UndoProvider({ children }: PropsWithChildren) {
+  const { colors, radius, spacing, typography } = useTheme();
+  const insets = useSafeAreaInsets();
+  const [offer, setOffer] = useState<UndoOffer | null>(null);
+
+  useEffect(() => {
+    if (!offer) return;
+    const timer = setTimeout(() => setOffer(null), VISIBLE_MS);
+    return () => clearTimeout(timer);
+  }, [offer]);
+
+  const undo = async () => {
+    if (!offer) return;
+    setOffer(null);
+    try {
+      await offer.undo();
+      notifyDataChanged();
+    } catch (error) {
+      console.error(error);
+      setOffer({ ...offer, message: 'Could not undo. Try again.' });
+    }
+  };
+
+  return (
+    <UndoContext value={setOffer}>
+      {children}
+      {offer && (
+        <View
+          pointerEvents="box-none"
+          style={[styles.anchor, { bottom: insets.bottom + BOTTOM_OFFSET, padding: spacing.md }]}
+        >
+          <View
+            accessibilityLiveRegion="polite"
+            style={[
+              styles.bar,
+              { backgroundColor: colors.text, borderRadius: radius.md, paddingLeft: spacing.md },
+            ]}
+          >
+            <Text
+              numberOfLines={2}
+              style={[styles.message, { color: colors.background, fontSize: typography.sm }]}
+            >
+              {offer.message}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={undo}
+              style={[styles.button, { paddingHorizontal: spacing.md }]}
+            >
+              <Text
+                style={[styles.buttonText, { color: colors.background, fontSize: typography.sm }]}
+              >
+                Undo
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
+    </UndoContext>
+  );
+}
+
+const styles = StyleSheet.create({
+  anchor: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+  },
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  message: {
+    flex: 1,
+    paddingVertical: 12,
+  },
+  button: {
+    justifyContent: 'center',
+    minHeight: 48,
+  },
+  buttonText: {
+    fontWeight: '700',
+    textDecorationLine: 'underline',
+  },
+});

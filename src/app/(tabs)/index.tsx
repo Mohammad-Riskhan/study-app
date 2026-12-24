@@ -3,12 +3,12 @@ import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@/hooks/use-theme';
 import { formatTodayDate } from '@/utils/date';
-import { useToday } from '@/hooks/use-today';
+import { useNow } from '@/hooks/use-now';
 import { EmptyState } from '@/components/empty-state';
 
 export default function TodayScreen() {
   const { colors, spacing, typography } = useTheme();
-  const todayFormatted = formatTodayDate(useToday());
+  const todayFormatted = formatTodayDate(useNow());
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]} edges={['top']}>

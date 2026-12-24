@@ -24,6 +24,7 @@ const TEXT_ON_BACKGROUND: [ThemeColor, ThemeColor][] = [
   ['overdue', 'card'],
   ['successText', 'successLight'],
   ['warningText', 'warningLight'],
+  ['warningText', 'card'],
   ['tabBarActive', 'tabBarBackground'],
   ['tabBarInactive', 'tabBarBackground'],
 ];
