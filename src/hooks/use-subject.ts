@@ -2,7 +2,6 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useMemo } from 'react';
 
 import { createSubjectRepository } from '@/repositories/subject.repository';
-import { createTaskRepository } from '@/repositories/task.repository';
 import { createUnitRepository } from '@/repositories/unit.repository';
 import type { UnitConfidence } from '@/types';
 
@@ -15,20 +14,20 @@ export function useSubject(id: string) {
   const unitRepository = useMemo(() => createUnitRepository(db), [db]);
 
   const load = useCallback(async () => {
-    const [subject, units, taskCount] = await Promise.all([
+    const [subject, units, contents] = await Promise.all([
       subjects.findById(id),
       unitRepository.listBySubject(id),
-      createTaskRepository(db).countBySubject(id),
+      subjects.countContents(id),
     ]);
-    return { subject, units, taskCount };
-  }, [db, id, subjects, unitRepository]);
+    return { subject, units, contents };
+  }, [id, subjects, unitRepository]);
 
   const { data, error, isLoading, reload, run } = useFocusedQuery(load);
 
   return {
     subject: data?.subject ?? null,
     units: data?.units ?? [],
-    taskCount: data?.taskCount ?? 0,
+    contents: data?.contents ?? { units: 0, tasks: 0, exams: 0, slots: 0 },
     error,
     isLoading,
     reload,

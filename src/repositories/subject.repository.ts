@@ -1,5 +1,5 @@
 import type { Database } from '@/db/database';
-import type { Subject, SubjectInput, SubjectSummary } from '@/types';
+import type { Subject, SubjectContents, SubjectInput, SubjectSummary } from '@/types';
 import { DuplicateSubjectError } from '@/types/errors';
 
 import { defaultStamp, type Stamp } from './stamp';
@@ -41,6 +41,19 @@ export function createSubjectRepository(db: Database, stamp: Stamp = defaultStam
       return row ? toSubject(row) : null;
     },
 
+    async countContents(id: string): Promise<SubjectContents> {
+      const row = await db.getFirstAsync<SubjectContents>(
+        `SELECT (SELECT COUNT(*) FROM units WHERE subject_id = s.id) AS units,
+                (SELECT COUNT(*) FROM tasks WHERE subject_id = s.id) AS tasks,
+                (SELECT COUNT(*) FROM exams WHERE subject_id = s.id) AS exams,
+                (SELECT COUNT(*) FROM timetable_slots WHERE subject_id = s.id) AS slots
+         FROM subjects s
+         WHERE s.id = ?`,
+        id
+      );
+      return row ?? { units: 0, tasks: 0, exams: 0, slots: 0 };
+    },
+
     async create({ name, color }: SubjectInput): Promise<void> {
       const now = stamp.now();
       await rejectDuplicates(name, () =>
@@ -67,7 +80,7 @@ export function createSubjectRepository(db: Database, stamp: Stamp = defaultStam
       );
     },
 
-    /** Also deletes the subject's units, through the foreign key. */
+    /** Also deletes everything counted by countContents, through foreign keys. */
     async remove(id: string): Promise<void> {
       await db.runAsync('DELETE FROM subjects WHERE id = ?', id);
     },

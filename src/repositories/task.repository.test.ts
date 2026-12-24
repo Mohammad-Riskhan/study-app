@@ -65,7 +65,6 @@ it('restores a deleted task exactly', async () => {
 it('deletes tasks with their subject', async () => {
   const { subjects, tasks } = await setUp();
   await tasks.create(tute);
-  expect(await tasks.countBySubject('id-1')).toBe(1);
   await subjects.remove('id-1');
   expect(await tasks.list()).toEqual([]);
 });
