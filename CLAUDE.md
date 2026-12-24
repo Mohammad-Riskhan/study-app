@@ -24,14 +24,15 @@ Read these before implementing a feature:
 
 Screens → hooks → repositories (the only place with SQL) → SQLite. Hooks also call `src/services`, which holds pure rules: they take data and `now` as arguments and never read the clock, database or phone. Repositories receive their database as an argument.
 
-P1–P3 are built. Tasks are the reference example: `useTasks` → `createTaskRepository(db)`, with rules in `src/services/next-action.ts`. ESLint enforces the layer boundaries.
+P1–P4 are built. Tasks are the reference example: `useTasks` → `createTaskRepository(db)`, with rules in `src/services/next-action.ts`. ESLint enforces the layer boundaries.
 
 - Screens load through `useFocusedQuery`; its `load` must be memoised. Writes go through `run()`.
 - Reversible actions call `useUndo()`. Its bar is in the root layout and reloads the visible screen through `notifyDataChanged()`.
 - `useNow()` is the only clock for screens; pass its value to services.
 - Schema changes are new files in `src/db/migrations/`, appended to the list. Never edit a released one.
-- Exams and Timetable are still static previews with example cards.
-- `Exam` and `TimetableSlot` types predate the spec; update them with their tables in P4.
+- Today loads everything through `usePlan()`. `getNextAction` returns a class, task or exam unit.
+- Class times are local "HH:mm" strings. Convert with `clockToDate` and `dateToClock`; never store them as dates.
+- Build forms from `Form`, `Field` and `TextField` in `src/components/ui/form.tsx`, and test data from `src/testing/fixtures.ts`.
 
 ## Testing
 

@@ -31,23 +31,24 @@ Principles:
 
 ## 2. What exists today
 
-Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router with typed routes, React Compiler on. P1 to P3 are built.
+Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router with typed routes, React Compiler on. P1 to P4 are built.
 
 | Area | State |
 | --- | --- |
 | Tab navigation, light and dark theme | Working |
 | Subjects and units: add, edit, rate, delete | Working, saved in SQLite. Opened from Settings |
 | Tasks: add, edit, complete, delete, filter, undo | Working |
-| Today: Now card, "Not now", other due tasks | Working, using tasks only |
-| Exams, Timetable | Layout previews with one example card each; day pills cannot be tapped |
+| Exams: units covered, revision progress and pace | Working |
+| Timetable: school, tuition and self-study slots, free time, overlap warnings | Working |
+| Today: Now card using classes, tasks and exam units, "Not now", other due tasks | Working |
 | Lint, layer rules, tests, GitHub Actions | Set up |
 | Reminders | Not started |
 
 ### 2.1 Known gaps
 
-- The example cards in Exams and Timetable must go before a release (P4).
 - A unit cannot be renamed or reordered yet; delete it and add it again.
-- The Now card ignores classes and exam units, and does not yet consider free time (P4).
+- Missed classes and catch-up tasks come in P6.
+- Units added to a subject later are not added to its existing exams; edit the exam to include them.
 - **Open** stands in for **Start** on the Now card until focus sessions exist (P5).
 
 ### 2.2 Repository
@@ -118,7 +119,7 @@ Within an exam, weak units come first, then syllabus order. Units use 45 minutes
 - Fields: subject, title, type (term test or final A/L), date and time, location, and the units it covers.
 - The student enters the final A/L dates. The app does not guess them.
 - Each unit is ticked off separately for each exam, so revising for a term test does not mark it revised for the final.
-- **Revision pace:** "7 units left, 8 days: 1 a day." The student is behind when the share of units revised is lower than the share of time passed since the exam was added.
+- **Revision pace:** "7 units left, 8 days: 1 a day." The student is behind when, at an even pace since the exam was added, at least one more whole unit would be revised by now. A new exam is therefore never behind straight away.
 - Past exams move to a separate section and stop affecting the Now card.
 
 ### 4.4 Timetable and attendance
@@ -192,7 +193,7 @@ src/app/
   subjects/index.tsx    subjects/new.tsx
   subjects/[id]/        index.tsx (units, later papers), edit.tsx
   task/new.tsx          task/[id].tsx
-  exam/new.tsx          exam/[id].tsx
+  exam/new.tsx          exam/[id]/        index.tsx, edit.tsx
   slot/new.tsx          slot/[id].tsx
   paper/new.tsx         paper/[id].tsx
   focus.tsx
@@ -208,9 +209,9 @@ Tables with an `id` use a UUID and also have `created_at` and `updated_at`.
 | `subjects` | id, name, color | P2 |
 | `units` | id, subject_id, name, position, confidence | P2 |
 | `tasks` | id, subject_id, title, notes, due_date, priority, estimate_minutes, completed_at (empty while pending), snoozed_until; reminder_ids in P5 | P3 |
-| `exams` | id, subject_id, title, type, exam_date, location, reminder_ids | P4 |
+| `exams` | id, subject_id, title, type, exam_date, location; reminder_ids in P5 | P4 |
 | `exam_units` | exam_id, unit_id, is_revised, snoozed_until | P4 |
-| `timetable_slots` | id, type, subject_id (optional), title, day_of_week (0 = Sunday), start_time, end_time, location, reminder_ids | P4 |
+| `timetable_slots` | id, type, subject_id (optional), title, day_of_week (0 = Sunday), start_time, end_time, location; reminder_ids in P5 | P4 |
 | `settings` | key, value | P5 |
 | `study_sessions` | id, subject_id, task_id, unit_id, started_at, planned_minutes, ended_at | P5 |
 | `missed_classes` | id, slot_id, date, task_id | P6 |
@@ -238,7 +239,7 @@ Rules:
 | **P1** Foundation | Tabs, theme, types | Done |
 | **P2** Data and subjects | Clean-up, SQLite, migrations, subjects and units, ESLint and tests | Done in code and tests; still to be checked on real phones |
 | **P3** Tasks and Today | Task screens, first Now card using tasks only | Done in code and tests; still to be checked on real phones |
-| **P4** Timetable and exams | Slots, exams, unit revision, full Now card rules | The section 3.1 example passes as a test |
+| **P4** Timetable and exams | Slots, exams, unit revision, full Now card rules | Done in code and tests; still to be checked on real phones |
 | **P5** Reminders and focus | Notifications, focus sessions, theme choice | Editing or deleting an item leaves no old reminder behind |
 | **P6** A/L tools | Past papers, missed classes, weekly review | A logged paper updates weak units and the review |
 | **P7** Portfolio release | Backup, sample data, accessibility, section 9 | Someone new can understand and try the app from the README alone |
