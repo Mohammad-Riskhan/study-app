@@ -28,7 +28,6 @@ export default function EditTaskScreen() {
       initial={task}
       subjects={subjects}
       submitLabel="Save changes"
-      onNewSubject={() => router.push('/subjects/new')}
       onSubmit={async (input) => {
         const message = await save(input);
         if (!message) router.back();
