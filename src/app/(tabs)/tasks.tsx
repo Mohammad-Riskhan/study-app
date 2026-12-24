@@ -1,146 +1,132 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { SectionList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { EmptyState } from '@/components/empty-state';
+import { TaskRow } from '@/components/tasks/task-row';
+import { Button } from '@/components/ui/button';
+import { ChoiceChips } from '@/components/ui/choice-chips';
+import { LoadState } from '@/components/ui/load-state';
+import { useNow } from '@/hooks/use-now';
+import { useTasks } from '@/hooks/use-tasks';
 import { useTheme } from '@/hooks/use-theme';
+import { filterTasks, groupTasks, type StatusFilter } from '@/services/task-list';
+
+const STATUSES: { value: StatusFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'completed', label: 'Completed' },
+];
+const ALL_SUBJECTS = 'all';
 
 export default function TasksScreen() {
-  const { colors, spacing, radius, typography } = useTheme();
+  const { colors, spacing, typography } = useTheme();
+  const now = useNow();
+  const { tasks, hasData, error, isLoading, reload, toggleCompleted } = useTasks();
+  const [status, setStatus] = useState<StatusFilter>('pending');
+  const [subjectId, setSubjectId] = useState(ALL_SUBJECTS);
+
+  if (isLoading || (error && !hasData)) return <LoadState error={error} onRetry={reload} />;
+
+  const subjects = new Map(
+    tasks.map((task) => [
+      task.subjectId,
+      { value: task.subjectId, label: task.subjectName, color: task.subjectColor },
+    ])
+  );
+  // The chosen subject may have lost its last task since it was picked.
+  const activeSubject = subjects.has(subjectId) ? subjectId : ALL_SUBJECTS;
+  const visible = filterTasks(tasks, {
+    status,
+    subjectId: activeSubject === ALL_SUBJECTS ? null : activeSubject,
+  });
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]} edges={['top']}>
-      <ScrollView contentContainerStyle={[styles.container, { padding: spacing.md, paddingBottom: spacing.xl }]}>
-        <View style={styles.header}>
-          <Text style={[styles.title, { color: colors.text, fontSize: typography.xxl }]}>
-            Tasks
-          </Text>
-          <Text style={[styles.subtitle, { color: colors.textSecondary, fontSize: typography.sm }]}>
-            Manage tasks, deadlines & priorities
-          </Text>
-        </View>
-
-        {/* Priority Filter Preview */}
-        <View style={[styles.filterRow, { marginBottom: spacing.md }]}>
-          {['All', 'Pending', 'Completed'].map((tab, idx) => (
-            <View
-              key={tab}
-              style={[
-                styles.filterTab,
-                {
-                  backgroundColor: idx === 0 ? colors.primary : colors.card,
-                  borderColor: colors.border,
-                  borderRadius: radius.full,
-                  paddingHorizontal: spacing.md,
-                  paddingVertical: spacing.xs + 2,
-                },
-              ]}
+    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.background }]}>
+      <SectionList
+        contentContainerStyle={{ gap: spacing.sm, padding: spacing.md }}
+        keyExtractor={(task) => task.id}
+        ListHeaderComponent={
+          <View style={{ gap: spacing.md }}>
+            <Text
+              accessibilityRole="header"
+              style={[styles.title, { color: colors.text, fontSize: typography.xxl }]}
             >
-              <Text
-                style={[
-                  styles.filterText,
-                  {
-                    color: idx === 0 ? colors.onPrimary : colors.textSecondary,
-                    fontSize: typography.xs,
-                  },
-                ]}
-              >
-                {tab}
-              </Text>
-            </View>
-          ))}
-        </View>
-
-        {/* Placeholder Task Card */}
-        <View
-          style={[
-            styles.card,
-            {
-              backgroundColor: colors.card,
-              borderColor: colors.border,
-              borderRadius: radius.md,
-              padding: spacing.md,
-            },
-          ]}
-        >
-          <View style={styles.cardHeader}>
-            <Text style={[styles.taskTitle, { color: colors.text, fontSize: typography.base }]}>
-              Finish mechanics tute
+              Tasks
             </Text>
-            <View style={[styles.priorityBadge, { backgroundColor: colors.warningLight }]}>
-              <Text style={[styles.priorityText, { color: colors.warningText, fontSize: typography.xs }]}>
-                Medium
+            {error && (
+              <Text
+                accessibilityRole="alert"
+                style={{ color: colors.overdue, fontSize: typography.sm }}
+              >
+                {error}
               </Text>
-            </View>
+            )}
+            <ChoiceChips
+              label="Status"
+              options={STATUSES}
+              selected={status}
+              onSelect={setStatus}
+            />
+            {subjects.size > 1 && (
+              <ChoiceChips
+                label="Subject"
+                options={[{ value: ALL_SUBJECTS, label: 'All subjects' }, ...subjects.values()]}
+                selected={activeSubject}
+                onSelect={setSubjectId}
+              />
+            )}
           </View>
-          <Text style={[styles.subjectTag, { color: colors.primary, fontSize: typography.xs, marginTop: spacing.xs }]}>
-            📚 Physics
+        }
+        ListEmptyComponent={
+          <EmptyState
+            icon="checkbox-outline"
+            title={tasks.length === 0 ? 'No tasks yet' : 'Nothing here'}
+            message={
+              tasks.length === 0
+                ? 'Add a tute, assignment or anything else you need to finish.'
+                : 'No tasks match these filters.'
+            }
+          />
+        }
+        renderItem={({ item }) => (
+          <TaskRow
+            task={item}
+            now={now}
+            onPress={() => router.push({ pathname: '/task/[id]', params: { id: item.id } })}
+            onToggle={() => void toggleCompleted(item)}
+          />
+        )}
+        renderSectionHeader={({ section }) => (
+          <Text
+            accessibilityRole="header"
+            style={[
+              styles.heading,
+              { color: colors.text, fontSize: typography.lg, marginTop: spacing.md },
+            ]}
+          >
+            {section.title}
           </Text>
-          <Text style={[styles.dueText, { color: colors.textSecondary, fontSize: typography.xs, marginTop: spacing.xs }]}>
-            ⏰ Due tomorrow at 11:59 PM
-          </Text>
-        </View>
-      </ScrollView>
+        )}
+        sections={groupTasks(visible, now)}
+        stickySectionHeadersEnabled={false}
+      />
+      <View style={{ padding: spacing.md }}>
+        <Button label="Add task" onPress={() => router.push('/task/new')} />
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  screen: {
     flex: 1,
-  },
-  container: {
-    flexGrow: 1,
-  },
-  header: {
-    marginBottom: 16,
-    marginTop: 8,
   },
   title: {
     fontWeight: '800',
-    letterSpacing: -0.5,
   },
-  subtitle: {
-    marginTop: 4,
-  },
-  filterRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  filterTab: {
-    borderWidth: 1,
-  },
-  filterText: {
-    fontWeight: '600',
-  },
-  card: {
-    borderWidth: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  taskTitle: {
-    fontWeight: '600',
-    flex: 1,
-  },
-  priorityBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-  },
-  priorityText: {
+  heading: {
     fontWeight: '700',
   },
-  subjectTag: {
-    fontWeight: '600',
-  },
-  dueText: {
-    fontWeight: '500',
-  },
 });
-

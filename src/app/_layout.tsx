@@ -3,6 +3,7 @@ import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { UndoProvider } from '@/components/ui/undo-provider';
 import { DATABASE_NAME, prepareDatabase } from '@/db/client';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -29,19 +30,29 @@ export default function RootLayout() {
       <ThemeProvider value={navigationTheme}>
         <StatusBar style={isDark ? 'light' : 'dark'} />
         <SQLiteProvider databaseName={DATABASE_NAME} onInit={prepareDatabase}>
-          <Stack>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Back' }} />
-            <Stack.Screen name="subjects/index" options={{ title: 'Subjects' }} />
-            <Stack.Screen
-              name="subjects/new"
-              options={{ presentation: 'modal', title: 'New subject' }}
-            />
-            <Stack.Screen name="subjects/[id]/index" options={{ title: '' }} />
-            <Stack.Screen
-              name="subjects/[id]/edit"
-              options={{ presentation: 'modal', title: 'Edit subject' }}
-            />
-          </Stack>
+          <UndoProvider>
+            <Stack>
+              <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Back' }} />
+              <Stack.Screen
+                name="task/new"
+                options={{ presentation: 'modal', title: 'New task' }}
+              />
+              <Stack.Screen
+                name="task/[id]"
+                options={{ presentation: 'modal', title: 'Edit task' }}
+              />
+              <Stack.Screen name="subjects/index" options={{ title: 'Subjects' }} />
+              <Stack.Screen
+                name="subjects/new"
+                options={{ presentation: 'modal', title: 'New subject' }}
+              />
+              <Stack.Screen name="subjects/[id]/index" options={{ title: '' }} />
+              <Stack.Screen
+                name="subjects/[id]/edit"
+                options={{ presentation: 'modal', title: 'Edit subject' }}
+              />
+            </Stack>
+          </UndoProvider>
         </SQLiteProvider>
       </ThemeProvider>
     </SafeAreaProvider>
