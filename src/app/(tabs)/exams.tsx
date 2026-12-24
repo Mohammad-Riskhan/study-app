@@ -11,10 +11,10 @@ export default function ExamsScreen() {
       <ScrollView contentContainerStyle={[styles.container, { padding: spacing.md, paddingBottom: spacing.xl }]}>
         <View style={styles.header}>
           <Text style={[styles.title, { color: colors.text, fontSize: typography.xxl }]}>
-            Exams & Topics
+            Exams
           </Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary, fontSize: typography.sm }]}>
-            Countdown and topic revision progress
+            Countdown and unit revision progress
           </Text>
         </View>
 
@@ -33,10 +33,10 @@ export default function ExamsScreen() {
           <View style={styles.cardTop}>
             <View>
               <Text style={[styles.examTitle, { color: colors.text, fontSize: typography.base }]}>
-                Midterm Exam
+                Term Test
               </Text>
               <Text style={[styles.subjectName, { color: colors.primary, fontSize: typography.xs, marginTop: 2 }]}>
-                Database Management Systems
+                Chemistry
               </Text>
             </View>
             <View style={[styles.countdownBadge, { backgroundColor: colors.primaryLight }]}>
@@ -50,10 +50,10 @@ export default function ExamsScreen() {
           <View style={[styles.progressSection, { marginTop: spacing.md }]}>
             <View style={styles.progressHeader}>
               <Text style={[styles.progressLabel, { color: colors.textSecondary, fontSize: typography.xs }]}>
-                Topics Completed
+                Units Revised
               </Text>
               <Text style={[styles.progressPercent, { color: colors.text, fontSize: typography.xs }]}>
-                5/12 topics (42%)
+                5/12 units (42%)
               </Text>
             </View>
             <View style={[styles.progressTrack, { backgroundColor: colors.border, borderRadius: radius.full, marginTop: 6 }]}>
