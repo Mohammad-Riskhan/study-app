@@ -16,7 +16,7 @@ export default function SubjectScreen() {
   const {
     subject,
     units,
-    taskCount,
+    contents,
     error,
     isLoading,
     reload,
@@ -37,10 +37,15 @@ export default function SubjectScreen() {
   };
 
   const confirmRemoveSubject = () => {
-    const contents = [plural(units.length, 'unit'), plural(taskCount, 'task')].filter(Boolean);
+    const parts = [
+      plural(contents.units, 'unit'),
+      plural(contents.tasks, 'task'),
+      plural(contents.exams, 'exam'),
+      plural(contents.slots, 'timetable slot'),
+    ].filter(Boolean);
     const message =
-      contents.length > 0
-        ? `This also deletes ${contents.join(' and ')}. It cannot be undone.`
+      parts.length > 0
+        ? `This also deletes ${parts.join(', ')}. It cannot be undone.`
         : 'This cannot be undone.';
     Alert.alert(`Delete ${subject.name}?`, message, [
       { text: 'Cancel', style: 'cancel' },

@@ -44,6 +44,11 @@ export function defaultDueDate(now: Date): Date {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 23, 59);
 }
 
+/** 8:30 AM in two weeks, the date a new exam starts with. */
+export function defaultExamDate(now: Date): Date {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 14, 8, 30);
+}
+
 /** The day from one date with the time from another. */
 export function combineDateAndTime(day: Date, time: Date): Date {
   return new Date(
@@ -53,4 +58,22 @@ export function combineDateAndTime(day: Date, time: Date): Date {
     time.getHours(),
     time.getMinutes()
   );
+}
+
+/** "14:00" as "2:00 PM" */
+export function formatClock(time: string): string {
+  return formatTime(clockToDate(time));
+}
+
+/** A date with the time "HH:mm". Only the time is meaningful. */
+export function clockToDate(time: string): Date {
+  const [hours, minutes] = time.split(':').map(Number);
+  // A fixed day, so a clock change today cannot shift the time.
+  return new Date(2026, 0, 1, hours, minutes);
+}
+
+/** The time of a date as "HH:mm". */
+export function dateToClock(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }

@@ -23,6 +23,11 @@ export function createUnitRepository(db: Database, stamp: Stamp = defaultStamp) 
       return rows.map(toUnit);
     },
 
+    async listAll(): Promise<Unit[]> {
+      const rows = await db.getAllAsync<UnitRow>('SELECT * FROM units ORDER BY position');
+      return rows.map(toUnit);
+    },
+
     /** Adds the units after the existing ones, in the order given. */
     async addMany(subjectId: string, names: string[]): Promise<void> {
       await db.withTransactionAsync(async () => {

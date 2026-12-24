@@ -58,23 +58,65 @@ export interface TaskWithSubject extends Task {
   subjectColor: string;
 }
 
+export type ExamType = 'term_test' | 'final';
+
 export interface Exam {
   id: string;
   subjectId: string;
   title: string;
+  type: ExamType;
   examDate: string; // ISO string
+  location: string;
   createdAt: string;
   updatedAt: string;
 }
+
+export type ExamInput = Pick<Exam, 'subjectId' | 'title' | 'type' | 'examDate' | 'location'> & {
+  unitIds: string[];
+};
+
+/** A unit as covered by one exam. Each exam tracks its own revision. */
+export interface ExamUnit {
+  unitId: string;
+  name: string;
+  position: number;
+  confidence: UnitConfidence;
+  isRevised: boolean;
+  snoozedUntil: string | null; // ISO string; set by "Not now"
+}
+
+export interface ExamWithUnits extends Exam {
+  subjectName: string;
+  subjectColor: string;
+  units: ExamUnit[];
+}
+
+export type SlotType = 'school' | 'tuition' | 'self_study';
 
 export interface TimetableSlot {
   id: string;
-  subjectId: string;
+  type: SlotType;
+  subjectId: string | null; // Only school slots may have no subject
+  title: string;
   dayOfWeek: number; // 0 = Sun, 1 = Mon, ..., 6 = Sat
   startTime: string; // "HH:mm" (24-hour)
   endTime: string; // "HH:mm" (24-hour)
-  location?: string;
+  location: string;
   createdAt: string;
   updatedAt: string;
 }
 
+export type SlotInput = Omit<TimetableSlot, 'id' | 'createdAt' | 'updatedAt'>;
+
+export interface SlotWithSubject extends TimetableSlot {
+  subjectName: string | null;
+  subjectColor: string | null;
+}
+
+/** How much would be deleted along with a subject. */
+export interface SubjectContents {
+  units: number;
+  tasks: number;
+  exams: number;
+  slots: number;
+}

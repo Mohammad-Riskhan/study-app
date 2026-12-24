@@ -62,14 +62,6 @@ export function createTaskRepository(db: Database, stamp: Stamp = defaultStamp) 
       return row ? toTask(row) : null;
     },
 
-    async countBySubject(subjectId: string): Promise<number> {
-      const row = await db.getFirstAsync<{ count: number }>(
-        'SELECT COUNT(*) AS count FROM tasks WHERE subject_id = ?',
-        subjectId
-      );
-      return row?.count ?? 0;
-    },
-
     async create(input: TaskInput): Promise<void> {
       const now = stamp.now();
       await insert({
