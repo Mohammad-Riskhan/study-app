@@ -3,11 +3,12 @@ import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@/hooks/use-theme';
 import { formatTodayDate } from '@/utils/date';
-import { EmptyState } from '@/components/EmptyState';
+import { useToday } from '@/hooks/use-today';
+import { EmptyState } from '@/components/empty-state';
 
 export default function TodayScreen() {
   const { colors, spacing, typography } = useTheme();
-  const todayFormatted = formatTodayDate(new Date());
+  const todayFormatted = formatTodayDate(useToday());
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]} edges={['top']}>
@@ -24,7 +25,7 @@ export default function TodayScreen() {
             Today
           </Text>
           <Text style={[styles.tagline, { color: colors.textSecondary, fontSize: typography.xs, marginTop: spacing.xs }]}>
-            "Ippo enna pannanum?" — Answers in one second.
+            What should I do now?
           </Text>
         </View>
 
@@ -38,8 +39,8 @@ export default function TodayScreen() {
         {/* Reusable Empty State */}
         <EmptyState
           icon="checkmark-circle-outline"
-          title="Ellam clear!"
-          message="Tasks add pannina inga theriyum."
+          title="All clear!"
+          message="Your next task will show up here."
         />
       </ScrollView>
     </SafeAreaView>

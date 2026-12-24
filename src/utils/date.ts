@@ -1,3 +1,5 @@
+import type { Task } from '@/types';
+
 /**
  * Pure date utility functions for Study Planner
  * All dates are handled as ISO-8601 strings or native Date instances.
@@ -6,7 +8,7 @@
 /**
  * Format a Date object to "Saturday, 14 Nov" (Sri Lanka / International standard)
  */
-export function formatTodayDate(date: Date = new Date()): string {
+export function formatTodayDate(date: Date): string {
   const weekday = date.toLocaleDateString(undefined, { weekday: 'long' });
   const day = date.getDate();
   const month = date.toLocaleDateString(undefined, { month: 'short' });
@@ -38,10 +40,13 @@ export function formatTime(isoString: string): string {
   });
 }
 
-/**
- * Check if a given ISO due date is in the past (overdue)
- */
-export function isOverdue(dueDateIso: string): boolean {
-  if (!dueDateIso) return false;
-  return new Date(dueDateIso).getTime() < Date.now();
+/** A pending task is overdue once its due date has passed. Completed tasks never are. */
+export function isOverdue(task: Pick<Task, 'dueDate' | 'status'>, now: Date): boolean {
+  return task.status === 'pending' && new Date(task.dueDate).getTime() < now.getTime();
+}
+
+/** Milliseconds from `now` until the next local midnight. */
+export function msUntilTomorrow(now: Date): number {
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return tomorrow.getTime() - now.getTime();
 }

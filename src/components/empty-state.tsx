@@ -1,19 +1,16 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import type { ComponentProps } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+
 import { useTheme } from '@/hooks/use-theme';
 
 interface EmptyStateProps {
-  icon?: string;
-  title?: string;
-  message?: string;
+  icon: ComponentProps<typeof Ionicons>['name'];
+  title: string;
+  message: string;
 }
 
-export function EmptyState({
-  icon = 'checkmark-circle-outline',
-  title = 'Ellam clear!',
-  message = 'Tasks add pannina inga theriyum.',
-}: EmptyStateProps) {
+export function EmptyState({ icon, title, message }: EmptyStateProps) {
   const { colors, spacing, radius, typography } = useTheme();
 
   return (
@@ -40,30 +37,15 @@ export function EmptyState({
       >
         <Ionicons name={icon} size={36} color={colors.primary} />
       </View>
-
       <Text
         style={[
           styles.title,
-          {
-            color: colors.text,
-            fontSize: typography.lg,
-            marginBottom: spacing.xs,
-          },
+          { color: colors.text, fontSize: typography.lg, marginBottom: spacing.xs },
         ]}
       >
         {title}
       </Text>
-
-      <Text
-        style={[
-          styles.message,
-          {
-            color: colors.textSecondary,
-            fontSize: typography.sm,
-            textAlign: 'center',
-          },
-        ]}
-      >
+      <Text style={[styles.message, { color: colors.textSecondary, fontSize: typography.sm }]}>
         {message}
       </Text>
     </View>
@@ -76,11 +58,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     marginTop: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 1,
   },
   iconCircle: {
     width: 64,
@@ -90,10 +67,11 @@ const styles = StyleSheet.create({
   },
   title: {
     fontWeight: '700',
+    textAlign: 'center',
   },
   message: {
     lineHeight: 20,
     maxWidth: 260,
+    textAlign: 'center',
   },
 });
-
