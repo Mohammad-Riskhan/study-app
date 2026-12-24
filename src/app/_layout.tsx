@@ -41,6 +41,23 @@ export default function RootLayout() {
                 name="task/[id]"
                 options={{ presentation: 'modal', title: 'Edit task' }}
               />
+              <Stack.Screen
+                name="exam/new"
+                options={{ presentation: 'modal', title: 'New exam' }}
+              />
+              <Stack.Screen name="exam/[id]/index" options={{ title: '' }} />
+              <Stack.Screen
+                name="exam/[id]/edit"
+                options={{ presentation: 'modal', title: 'Edit exam' }}
+              />
+              <Stack.Screen
+                name="slot/new"
+                options={{ presentation: 'modal', title: 'New class or study time' }}
+              />
+              <Stack.Screen
+                name="slot/[id]"
+                options={{ presentation: 'modal', title: 'Edit timetable' }}
+              />
               <Stack.Screen name="subjects/index" options={{ title: 'Subjects' }} />
               <Stack.Screen
                 name="subjects/new"
