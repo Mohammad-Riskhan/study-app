@@ -31,22 +31,24 @@ Principles:
 
 ## 2. What exists today
 
-Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router with typed routes, React Compiler on. P2 is complete.
+Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router with typed routes, React Compiler on. P1 to P3 are built.
 
 | Area | State |
 | --- | --- |
 | Tab navigation, light and dark theme | Working |
 | Subjects and units: add, edit, rate, delete | Working, saved in SQLite. Opened from Settings |
-| Today | Real date that updates at midnight; the summary and empty state are fixed text |
-| Tasks, Exams, Timetable | Layout previews with one example card each; filters and day pills cannot be tapped |
+| Tasks: add, edit, complete, delete, filter, undo | Working |
+| Today: Now card, "Not now", other due tasks | Working, using tasks only |
+| Exams, Timetable | Layout previews with one example card each; day pills cannot be tapped |
 | Lint, layer rules, tests, GitHub Actions | Set up |
 | Reminders | Not started |
 
 ### 2.1 Known gaps
 
-- The example cards in Tasks, Exams and Timetable must go before a release (P3 and P4).
+- The example cards in Exams and Timetable must go before a release (P4).
 - A unit cannot be renamed or reordered yet; delete it and add it again.
-- "+ New subject" inside pickers comes with the first picker, in P3.
+- The Now card ignores classes and exam units, and does not yet consider free time (P4).
+- **Open** stands in for **Start** on the Now card until focus sessions exist (P5).
 
 ### 2.2 Repository
 
@@ -70,7 +72,7 @@ Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router with 
   Today: 3 tasks · 1 class · term test in 8 days
 ```
 
-- **Start** opens a focus session (section 4.6). Until P5 it opens the task or exam.
+- **Start** opens a focus session (section 4.6). Until P5 the button is **Open**, which opens the task.
 - **Done** completes the item, with undo, and shows the next action.
 - **Not now** hides the item for 2 hours and shows the next one.
 
@@ -108,7 +110,7 @@ Within an exam, weak units come first, then syllabus order. Units use 45 minutes
 
 - Fields: title, subject, due date and time, priority, estimated minutes, notes.
 - Defaults: due tomorrow 11:59 PM, medium priority, 30 minutes.
-- Filters: All, Pending, Completed, plus subject. Pending tasks are grouped as Overdue, Today, This week and Later.
+- Filters: All, Pending (shown first), Completed, plus subject. Pending tasks are grouped as Overdue, Today, Next 7 days and Later.
 - Tap the checkbox to complete; tap the row to edit. Completing and deleting can both be undone.
 
 ### 4.3 Exams
@@ -205,7 +207,7 @@ Tables with an `id` use a UUID and also have `created_at` and `updated_at`.
 | --- | --- | --- |
 | `subjects` | id, name, color | P2 |
 | `units` | id, subject_id, name, position, confidence | P2 |
-| `tasks` | id, subject_id, title, notes, due_date, priority, status, completed_at, estimate_minutes, snoozed_until, reminder_ids | P3 |
+| `tasks` | id, subject_id, title, notes, due_date, priority, estimate_minutes, completed_at (empty while pending), snoozed_until; reminder_ids in P5 | P3 |
 | `exams` | id, subject_id, title, type, exam_date, location, reminder_ids | P4 |
 | `exam_units` | exam_id, unit_id, is_revised, snoozed_until | P4 |
 | `timetable_slots` | id, type, subject_id (optional), title, day_of_week (0 = Sunday), start_time, end_time, location, reminder_ids | P4 |
@@ -217,7 +219,7 @@ Tables with an `id` use a UUID and also have `created_at` and `updated_at`.
 Rules:
 
 - Deleting a subject deletes everything under it. Deleting an exam or unit deletes its `exam_units` rows. Deleting a task or unit keeps its study sessions and clears the link.
-- Index `tasks(status, due_date)`, `exams(exam_date)` and `timetable_slots(day_of_week, start_time)`.
+- Index `tasks(completed_at, due_date)`, `exams(exam_date)` and `timetable_slots(day_of_week, start_time)`.
 - Due and exam dates are stored as UTC ISO strings and grouped by the phone's local day. Class times stay as local `HH:mm`.
 - Schema versions use `PRAGMA user_version`. Released migrations are never edited.
 
@@ -235,7 +237,7 @@ Rules:
 | --- | --- | --- |
 | **P1** Foundation | Tabs, theme, types | Done |
 | **P2** Data and subjects | Clean-up, SQLite, migrations, subjects and units, ESLint and tests | Done in code and tests; still to be checked on real phones |
-| **P3** Tasks and Today | Task screens, first Now card using tasks only | A new task shows on Today, and completing it brings up the next one |
+| **P3** Tasks and Today | Task screens, first Now card using tasks only | Done in code and tests; still to be checked on real phones |
 | **P4** Timetable and exams | Slots, exams, unit revision, full Now card rules | The section 3.1 example passes as a test |
 | **P5** Reminders and focus | Notifications, focus sessions, theme choice | Editing or deleting an item leaves no old reminder behind |
 | **P6** A/L tools | Past papers, missed classes, weekly review | A logged paper updates weak units and the review |
