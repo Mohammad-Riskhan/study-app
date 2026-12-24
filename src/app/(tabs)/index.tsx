@@ -3,31 +3,63 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/empty-state';
-import { NowCard } from '@/components/tasks/now-card';
+import { NowCard } from '@/components/now-card';
 import { TaskRow } from '@/components/tasks/task-row';
 import { Button } from '@/components/ui/button';
 import { LoadState } from '@/components/ui/load-state';
 import { useNow } from '@/hooks/use-now';
-import { useTasks } from '@/hooks/use-tasks';
+import { usePlan } from '@/hooks/use-plan';
 import { useTheme } from '@/hooks/use-theme';
-import { getNextAction } from '@/services/next-action';
+import { summariseDay } from '@/services/day-summary';
+import { getNextAction, isSnoozed, type NextAction } from '@/services/next-action';
+import { isPast } from '@/services/revision-pace';
 import { groupTasks } from '@/services/task-list';
 import { formatTodayDate } from '@/utils/date';
 
 export default function TodayScreen() {
   const { colors, spacing, typography } = useTheme();
   const now = useNow();
-  const { tasks, hasData, error, isLoading, reload, toggleCompleted, snooze } = useTasks();
+  const {
+    plan,
+    error,
+    reload,
+    toggleCompleted,
+    snoozeTask,
+    toggleRevised,
+    snoozeUnit,
+  } = usePlan();
 
-  if (isLoading || (error && !hasData)) return <LoadState error={error} onRetry={reload} />;
+  if (!plan) return <LoadState error={error} onRetry={reload} />;
 
-  const action = getNextAction(now, tasks);
-  const pendingCount = tasks.filter((task) => task.completedAt === null).length;
+  const { tasks, exams } = plan;
+  const action = getNextAction(now, plan);
+  const facts = summariseDay(now, plan);
+  const isAnythingSetAside =
+    tasks.some((task) => task.completedAt === null && isSnoozed(task, now)) ||
+    exams.some(
+      (exam) =>
+        !isPast(exam, now) && exam.units.some((unit) => !unit.isRevised && isSnoozed(unit, now))
+    );
   const dueNow = groupTasks(tasks, now)
     .filter(({ title }) => title === 'Overdue' || title === 'Today')
     .flatMap(({ data }) => data)
-    .filter((task) => task.id !== action?.task.id);
+    .filter((task) => action?.kind !== 'task' || task.id !== action.task.id);
   const openTask = (id: string) => router.push({ pathname: '/task/[id]', params: { id } });
+
+  const open = (chosen: NextAction) => {
+    if (chosen.kind === 'task') openTask(chosen.task.id);
+    if (chosen.kind === 'unit') {
+      router.push({ pathname: '/exam/[id]', params: { id: chosen.exam.id } });
+    }
+  };
+  const complete = async (chosen: NextAction) => {
+    if (chosen.kind === 'task') await toggleCompleted(chosen.task);
+    if (chosen.kind === 'unit') await toggleRevised(chosen.exam.id, chosen.unit);
+  };
+  const setAside = async (chosen: NextAction) => {
+    if (chosen.kind === 'task') await snoozeTask(chosen.task);
+    if (chosen.kind === 'unit') await snoozeUnit(chosen.exam.id, chosen.unit);
+  };
 
   return (
     <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -56,15 +88,15 @@ export default function TodayScreen() {
         {action ? (
           <NowCard
             action={action}
-            onDone={() => void toggleCompleted(action.task)}
-            onNotNow={() => void snooze(action.task)}
-            onOpen={() => openTask(action.task.id)}
+            onDone={() => void complete(action)}
+            onNotNow={() => void setAside(action)}
+            onOpen={() => open(action)}
           />
-        ) : pendingCount > 0 ? (
+        ) : isAnythingSetAside ? (
           <EmptyState
             icon="time-outline"
             title="Nothing right now"
-            message="You set your tasks aside. They will come back here soon."
+            message="You set everything aside. It will come back here soon."
           />
         ) : (
           <EmptyState
@@ -72,6 +104,12 @@ export default function TodayScreen() {
             title="All clear!"
             message="Add a task and it will show up here when it matters."
           />
+        )}
+
+        {facts.length > 0 && (
+          <Text style={{ color: colors.textSecondary, fontSize: typography.sm }}>
+            {facts.join(' · ')}
+          </Text>
         )}
 
         {dueNow.length > 0 && (
