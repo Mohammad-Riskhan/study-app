@@ -4,7 +4,7 @@ An offline-first study planner for A/L students, built with Expo and React Nativ
 
 ## Status
 
-In development. Subjects, syllabus units, tasks and the first version of the Now card work, and data is saved on the phone. Exams and Timetable are still previews with example content. The build plan is in the [spec](docs/spec.md#7-build-plan).
+In development. Subjects, syllabus units, tasks, exams, the timetable and the Now card work, and data is saved on the phone. Reminders and focus sessions come next. The build plan is in the [spec](docs/spec.md#7-build-plan).
 
 ## Run it
 
