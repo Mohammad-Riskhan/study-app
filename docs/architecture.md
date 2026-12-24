@@ -39,7 +39,7 @@ flowchart TD
   X --> D
 ```
 
-Arrows show which layer may import which.
+Arrows show which layer may import which. Any layer may also use domain types and pure domain functions, for example to check input while the student types.
 
 | Layer | Folder | Responsibility | Must not |
 | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ Arrows show which layer may import which.
 | Presentation | `src/components` | Reusable UI; receives data through props | Load data |
 | Application | `src/hooks` | Load data for a screen; hold loading and error state | Contain SQL |
 | Application | `src/use-cases` *planned* | Actions that touch more than one part, such as completing a task and cancelling its reminders | Import React |
-| Domain | `src/services` | Pure rules: next action, revision pace, free time | Read the clock, database or phone |
+| Domain | `src/services` | Pure rules: unit list parsing today; next action, revision pace and free time later | Read the clock, database or phone |
 | Domain | `src/types` | Shared types | Import from any other layer |
 | Data | `src/repositories` | The only place with SQL; converts rows to domain types | Decide business rules |
 | Data | `src/db` | Opening the database and running migrations | Be imported by screens |
@@ -68,13 +68,14 @@ src/
     ui/            generic building blocks
   hooks/           use-subjects.ts, use-theme.ts
   use-cases/       planned: complete-task.ts
-  services/        planned: next-action.ts, revision-pace.ts
-  repositories/    planned: subject.repository.ts
-  db/              planned: client.ts, migrations/
+  services/        unit-list.ts; planned: next-action.ts, revision-pace.ts
+  repositories/    subject.repository.ts, unit.repository.ts
+  db/              client.ts, migrations/
   platform/        planned: notifications.ts
   types/
   constants/
   utils/
+  testing/         test database and screen flow tests
 ```
 
 Naming: files in `kebab-case`, components in `PascalCase`, hooks start with `use`, repositories end in `.repository.ts`, tests sit beside the file as `*.test.ts`. Import with the `@/` alias.
@@ -102,6 +103,7 @@ sequenceDiagram
 ```
 
 - **State:** SQLite holds saved data, hooks hold screen state, and forms hold their own input. There is no global state library. Hooks reload after a write and when a screen gains focus.
+- **Writes go through `run()`** from `useFocusedQuery`, which reports failures and reloads the screen.
 - **Dependencies are passed in.** A repository is created with a database, for example `createSubjectRepository(db)`, so tests can supply a temporary one. The hook gets `db` from `useSQLiteContext()`.
 - **Time is passed in** as `now`, so tests can check midnight and deadlines.
 
@@ -144,12 +146,12 @@ erDiagram
 
 | Level | Covers | Tool |
 | --- | --- | --- |
-| Unit | Services and utilities; most tests are here | Jest *planned* |
-| Integration | Repositories and migrations against a real SQLite database | Chosen in P2 |
-| Component | Forms and the Now card | React Native Testing Library *planned* |
+| Unit | Services, utilities and colour contrast | Jest |
+| Integration | Repositories and migrations against real SQLite | Jest with Node's built-in SQLite |
+| Screen flow | Real screens, hooks and repositories together | React Native Testing Library |
 | Manual | Each phase on Android and iOS, light and dark | Checklist |
 
-GitHub Actions will run lint, typecheck and tests on every pull request *(planned for P2)*. ESLint import rules will enforce the layer table in section 3, so it does not depend on memory.
+GitHub Actions runs lint, typecheck and tests on every pull request and on `main`. ESLint import rules in `eslint.config.js` enforce the layer table in section 3.
 
 ## 10. Git workflow
 
@@ -189,10 +191,6 @@ Reconsider feature folders if a layer grows past about 30 files, and a state lib
 
 | Today | Needed | Phase |
 | --- | --- | --- |
-| `subject.service.ts` keeps mock data in memory | Replace with `subject.repository.ts` | P2 |
-| `src/db` and `src/repositories` hold only READMEs | Database, migrations, first repository | P2 |
-| `Subject` type and `EmptyState` exist twice | One of each | P2 |
-| Subject components use fixed colours | Use `useTheme()` | P2 |
-| `EmptyState.tsx` breaks the file naming rule | Rename to `empty-state.tsx` | P2 |
-| No lint, tests or CI | Set up all three | P2 |
-| `Topic` belongs to an exam | Replace with `Unit`, belonging to a subject | P2 |
+| Tasks, Exams and Timetable show example cards | Repositories, hooks and forms | P3, P4 |
+| No `src/use-cases` or `src/platform` | Add with the first action that needs them | P3, P5 |
+| `Exam` and `TimetableSlot` types predate the spec | Update with their tables | P4 |

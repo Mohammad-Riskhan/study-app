@@ -16,30 +16,31 @@ Read these before implementing a feature:
 ## Command notes
 
 - This is an npm project (`package-lock.json`); use `npx`, not `bunx`.
-- ESLint is not configured yet. `npx expo lint` will try to install and set it up, so treat the first run as a deliberate P2 change.
-- There is no test runner yet; Jest is planned for P2. `npx tsc --noEmit` is the only working check.
-- Never run `npm run reset-project`. It is a leftover template script that moves or deletes `src/`.
+- `npm run lint`, `npm run typecheck`, `npm test`. One test file: `npm test -- src/services/unit-list.test.ts`; one test: add `-t "name"`.
+- After adding or renaming a route, run `npx expo customize tsconfig.json` to regenerate typed routes, or typecheck reports valid paths as errors.
+- In Git Bash on Windows, `npx expo install <pkg> "--" --dev` puts packages under `dependencies`. Check `package.json` afterwards.
 
 ## Architecture
 
 Screens → hooks → repositories (the only place with SQL) → SQLite. Hooks also call `src/services`, which holds pure rules: they take data and `now` as arguments and never read the clock, database or phone. Repositories receive their database as an argument.
 
-**The code does not match this yet.** The app is at the end of P1:
+P2 is done: subjects and units are the reference example. Follow `useSubject` → `createSubjectRepository(db)` for new features. ESLint enforces the layer boundaries.
 
-- Nothing is saved, and `expo-sqlite` is not installed. `src/db` and `src/repositories` contain only READMEs.
-- Tasks, Exams and Timetable are static previews with hard-coded cards, and Settings claims SQLite is in use.
-- `src/services/subject.service.ts` is an in-memory mock with fake delays, not a domain service. `subject.repository.ts` will replace it.
-- The components in `src/components/subjects/` and the `useSubjects` hook are not used by any screen.
-- `Subject` is defined in both `src/types/index.ts` and `src/types/subject.ts`. Keep the one in `index.ts`.
-- `Topic` (belongs to an exam) will become `Unit` (belongs to a subject, linked to exams through `exam_units`).
+- Screens load through `useFocusedQuery`; its `load` must be memoised. Writes go through `run()`.
+- Schema changes are new files in `src/db/migrations/`, appended to the list. Never edit a released one.
+- Tasks, Exams and Timetable are still static previews with example cards.
+- `Exam` and `TimetableSlot` types predate the spec; update them with their tables in P4.
 
-Spec section 2.1 has the full clean-up list.
+## Testing
+
+- `openTestDatabase()` runs repositories against real SQLite through `node:sqlite` (Node 24).
+- In screen tests, pass routes to `renderRouter` as components, not a folder path: on Windows the path form loads a second React.
+- Do not pass an async callback to `waitFor`; the overlapping `act()` breaks later tests.
+- In styles, avoid reading a property named `value` (`option.value`): Reanimated's Babel plugin treats it as a shared value.
 
 ## Conventions
 
-- Get colours, spacing, radius and type sizes from `useTheme()`. The subject components still use fixed light colours; do not copy that pattern.
-- Existing Tanglish UI text is to be replaced with English.
-- `src/types/expo-vector-icons.d.ts` types icon names as `string`, so TypeScript will not catch a misspelled Ionicons name.
+- Get colours, spacing, radius and type sizes from `useTheme()`. `theme.test.ts` checks text contrast; add new text and background pairs there.
 
 ## Platform traps
 
