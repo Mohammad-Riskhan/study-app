@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { Pressable, View, Text, StyleSheet, ScrollView } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -17,6 +19,29 @@ export default function SettingsScreen() {
             Preferences & application info
           </Text>
         </View>
+
+        {/* Subjects */}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/subjects')}
+          style={({ pressed }) => [
+            styles.card,
+            styles.settingRow,
+            {
+              backgroundColor: colors.card,
+              borderColor: colors.border,
+              borderRadius: radius.md,
+              padding: spacing.md,
+              marginBottom: spacing.md,
+              opacity: pressed ? 0.8 : 1,
+            },
+          ]}
+        >
+          <Text style={[styles.cardHeader, { color: colors.text, fontSize: typography.base }]}>
+            📚 Subjects & Units
+          </Text>
+          <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+        </Pressable>
 
         {/* Theme Status Card */}
         <View
