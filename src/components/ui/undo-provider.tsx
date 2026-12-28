@@ -1,5 +1,5 @@
 import { type PropsWithChildren, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { notifyDataChanged, notifyWritten } from '@/hooks/data-changed';
@@ -7,6 +7,8 @@ import { useTheme } from '@/hooks/use-theme';
 import { UndoContext, type UndoOffer } from '@/hooks/use-undo';
 
 const VISIBLE_MS = 6000;
+/** Finding the button with a screen reader takes longer. */
+const SCREEN_READER_VISIBLE_MS = 30_000;
 /** Keeps the bar above the tab bar and the button at the bottom of a screen. */
 const BOTTOM_OFFSET = 136;
 
@@ -18,8 +20,21 @@ export function UndoProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     if (!offer) return;
-    const timer = setTimeout(() => setOffer(null), VISIBLE_MS);
-    return () => clearTimeout(timer);
+    let timer = setTimeout(() => setOffer(null), VISIBLE_MS);
+    let isCurrent = true;
+    void AccessibilityInfo.isScreenReaderEnabled().then((isEnabled) => {
+      if (!isEnabled || !isCurrent) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => setOffer(null), SCREEN_READER_VISIBLE_MS);
+      // iOS has no live regions, so the message is read out from here.
+      if (Platform.OS === 'ios') {
+        AccessibilityInfo.announceForAccessibility(`${offer.message}. Undo is available.`);
+      }
+    });
+    return () => {
+      isCurrent = false;
+      clearTimeout(timer);
+    };
   }, [offer]);
 
   const undo = async () => {
