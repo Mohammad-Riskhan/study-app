@@ -178,6 +178,21 @@ export interface SessionWithNames extends StudySession {
 /** `done` also completes the task or revises the unit; `more` starts another session. */
 export type SessionOutcome = 'done' | 'not_yet' | 'more';
 
+/** One database row as saved in a backup file. */
+export type BackupRow = Record<string, string | number | null>;
+
+export type BackupTables = Record<string, BackupRow[] | undefined>;
+
+export interface Backup {
+  app: string;
+  version: number; // The database version it was made from
+  exportedAt: string; // ISO string
+  tables: BackupTables;
+}
+
+/** The columns each table has, used to check a backup before restoring it. */
+export type TableColumns = Record<string, { name: string; type: string; isRequired: boolean }[]>;
+
 export type ThemeChoice = 'system' | 'light' | 'dark';
 
 export interface Settings {

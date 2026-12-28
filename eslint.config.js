@@ -12,7 +12,7 @@ function layer(folders, forbidden) {
 
 const DATA = { group: ['@/db/*', '@/repositories/*', 'expo-sqlite'], message: 'Use a hook.' };
 const PLATFORM = {
-  group: ['@/platform/*', '@/use-cases/*', 'expo-notifications'],
+  group: ['@/platform/*', '@/use-cases/*', 'expo-notifications', 'expo-file-system', 'expo-sharing', 'expo-document-picker'],
   message: 'Use a hook.',
 };
 const UI = {
