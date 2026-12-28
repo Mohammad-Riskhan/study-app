@@ -42,6 +42,7 @@ export default function SubjectScreen() {
       plural(contents.tasks, 'task'),
       plural(contents.exams, 'exam'),
       plural(contents.slots, 'timetable slot'),
+      plural(contents.sessions, 'study session'),
     ].filter(Boolean);
     const message =
       parts.length > 0
@@ -109,6 +110,9 @@ export default function SubjectScreen() {
             unit={item}
             onChangeConfidence={(confidence) => void setConfidence(item.id, confidence)}
             onRemove={() => confirmRemoveUnit(item)}
+            onStudy={() =>
+              router.push({ pathname: '/focus', params: { subjectId: id, unitId: item.id } })
+            }
           />
         )}
       />

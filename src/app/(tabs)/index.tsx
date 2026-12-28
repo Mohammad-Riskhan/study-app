@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/empty-state';
+import { RunningSession } from '@/components/focus/running-session';
 import { NowCard } from '@/components/now-card';
 import { TaskRow } from '@/components/tasks/task-row';
 import { Button } from '@/components/ui/button';
@@ -31,7 +32,7 @@ export default function TodayScreen() {
 
   if (!plan) return <LoadState error={error} onRetry={reload} />;
 
-  const { tasks, exams } = plan;
+  const { tasks, exams, session } = plan;
   const action = getNextAction(now, plan);
   const facts = summariseDay(now, plan);
   const isAnythingSetAside =
@@ -50,6 +51,19 @@ export default function TodayScreen() {
     if (chosen.kind === 'task') openTask(chosen.task.id);
     if (chosen.kind === 'unit') {
       router.push({ pathname: '/exam/[id]', params: { id: chosen.exam.id } });
+    }
+  };
+  const start = (chosen: NextAction) => {
+    if (chosen.kind === 'task') {
+      const { id, subjectId } = chosen.task;
+      router.push({ pathname: '/focus', params: { subjectId, taskId: id } });
+    }
+    if (chosen.kind === 'unit') {
+      const { id, subjectId } = chosen.exam;
+      router.push({
+        pathname: '/focus',
+        params: { subjectId, unitId: chosen.unit.unitId, examId: id },
+      });
     }
   };
   const complete = async (chosen: NextAction) => {
@@ -85,12 +99,17 @@ export default function TodayScreen() {
           </Text>
         )}
 
+        {session && (
+          <RunningSession now={now} session={session} onPress={() => router.push('/focus')} />
+        )}
+
         {action ? (
           <NowCard
             action={action}
             onDone={() => void complete(action)}
             onNotNow={() => void setAside(action)}
             onOpen={() => open(action)}
+            onStart={() => start(action)}
           />
         ) : isAnythingSetAside ? (
           <EmptyState

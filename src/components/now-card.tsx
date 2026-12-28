@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { UNIT_ESTIMATE_MINUTES } from '@/constants/next-action';
@@ -8,12 +9,13 @@ import { slotName } from '@/services/timetable';
 
 interface NowCardProps {
   action: NextAction;
+  onStart: () => void;
   onOpen: () => void;
   onDone: () => void;
   onNotNow: () => void;
 }
 
-export function NowCard({ action, onOpen, onDone, onNotNow }: NowCardProps) {
+export function NowCard({ action, onStart, onOpen, onDone, onNotNow }: NowCardProps) {
   const { colors, radius, spacing, typography } = useTheme();
   const { title, detail } = describe(action);
 
@@ -36,7 +38,27 @@ export function NowCard({ action, onOpen, onDone, onNotNow }: NowCardProps) {
       >
         What should I do now?
       </Text>
-      <Text style={[styles.title, { color: colors.text, fontSize: typography.xl }]}>{title}</Text>
+      {action.kind === 'class' ? (
+        <Text style={[styles.title, { color: colors.text, fontSize: typography.xl }]}>{title}</Text>
+      ) : (
+        <Pressable
+          accessibilityHint={action.kind === 'task' ? 'Opens the task' : 'Opens the exam'}
+          accessibilityRole="button"
+          onPress={onOpen}
+          style={styles.open}
+        >
+          <Text
+            style={[
+              styles.title,
+              styles.openTitle,
+              { color: colors.text, fontSize: typography.xl },
+            ]}
+          >
+            {title}
+          </Text>
+          <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+        </Pressable>
+      )}
       {detail !== '' && (
         <Text style={{ color: colors.textSecondary, fontSize: typography.sm }}>{detail}</Text>
       )}
@@ -45,13 +67,17 @@ export function NowCard({ action, onOpen, onDone, onNotNow }: NowCardProps) {
       </Text>
       {action.kind !== 'class' && (
         <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
-          <Button label={action.kind === 'unit' ? 'Revised' : 'Done'} onPress={onDone} />
+          <Button label="Start" onPress={onStart} />
           <View style={[styles.row, { gap: spacing.sm }]}>
             <View style={styles.half}>
-              <Button label="Not now" variant="secondary" onPress={onNotNow} />
+              <Button
+                label={action.kind === 'unit' ? 'Revised' : 'Done'}
+                variant="secondary"
+                onPress={onDone}
+              />
             </View>
             <View style={styles.half}>
-              <Button label="Open" variant="secondary" onPress={onOpen} />
+              <Button label="Not now" variant="secondary" onPress={onNotNow} />
             </View>
           </View>
         </View>
@@ -86,6 +112,14 @@ const styles = StyleSheet.create({
   },
   title: {
     fontWeight: '800',
+  },
+  open: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 44,
+  },
+  openTitle: {
+    flex: 1,
   },
   reason: {
     fontWeight: '600',
