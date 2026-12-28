@@ -1,4 +1,4 @@
-import type { ExamUnit, ExamWithUnits, SlotWithSubject, TaskWithSubject } from '@/types';
+import type { ExamUnit, ExamWithUnits, Paper, SlotWithSubject, TaskWithSubject } from '@/types';
 
 const stamps = { createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z' };
 const subject = { subjectId: 'subject', subjectName: 'Physics', subjectColor: '#3B82F6' };
@@ -42,6 +42,21 @@ export function makeExam(overrides: Partial<ExamWithUnits> = {}): ExamWithUnits 
     examDate: '2026-12-31T03:00:00.000Z',
     location: '',
     units: [makeExamUnit()],
+    ...overrides,
+  };
+}
+
+export function makePaper(overrides: Partial<Paper> = {}): Paper {
+  return {
+    ...stamps,
+    id: 'paper',
+    subjectId: 'subject',
+    year: 2024,
+    type: 'past',
+    part: 'mcq',
+    marks: 30,
+    totalMarks: 50,
+    doneAt: '2026-12-20T10:00:00.000Z',
     ...overrides,
   };
 }

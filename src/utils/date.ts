@@ -14,6 +14,11 @@ export function formatShortDate(date: Date): string {
   return `${weekday}, ${date.getDate()} ${month}`;
 }
 
+/** "14 Nov" */
+export function formatDayAndMonth(date: Date): string {
+  return `${date.getDate()} ${date.toLocaleDateString(undefined, { month: 'short' })}`;
+}
+
 /** "9:30 AM" */
 export function formatTime(date: Date): string {
   return date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });

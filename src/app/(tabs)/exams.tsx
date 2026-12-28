@@ -64,7 +64,12 @@ export default function ExamsScreen() {
         sections={sections}
         stickySectionHeadersEnabled={false}
       />
-      <View style={{ padding: spacing.md }}>
+      <View style={{ gap: spacing.sm, padding: spacing.md }}>
+        <Button
+          label="Log a paper you did"
+          variant="secondary"
+          onPress={() => router.push('/paper/new')}
+        />
         <Button label="Add exam" onPress={() => router.push('/exam/new')} />
       </View>
     </SafeAreaView>

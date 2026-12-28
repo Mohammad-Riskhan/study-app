@@ -68,6 +68,14 @@ export default function RootLayout() {
                 name="slot/[id]"
                 options={{ presentation: 'modal', title: 'Edit timetable' }}
               />
+              <Stack.Screen
+                name="paper/new"
+                options={{ presentation: 'modal', title: 'Log a paper' }}
+              />
+              <Stack.Screen
+                name="paper/[id]"
+                options={{ presentation: 'modal', title: 'Edit paper' }}
+              />
               <Stack.Screen name="focus" options={{ title: 'Focus' }} />
               <Stack.Screen name="subjects/index" options={{ title: 'Subjects' }} />
               <Stack.Screen
@@ -75,6 +83,7 @@ export default function RootLayout() {
                 options={{ presentation: 'modal', title: 'New subject' }}
               />
               <Stack.Screen name="subjects/[id]/index" options={{ title: '' }} />
+              <Stack.Screen name="subjects/[id]/papers" options={{ title: 'Papers' }} />
               <Stack.Screen
                 name="subjects/[id]/edit"
                 options={{ presentation: 'modal', title: 'Edit subject' }}

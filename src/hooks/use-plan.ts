@@ -13,7 +13,10 @@ import { useExamActions } from './use-exam-actions';
 import { useFocusedQuery } from './use-focused-query';
 import { useTaskActions } from './use-task-actions';
 
-/** Everything Today needs: tasks, exams, the timetable and any running session. `missed` holds today's missed classes. */
+/**
+ * Everything Today needs: tasks, exams, the timetable, any running session, and
+ * the classes missed today.
+ */
 export function usePlan() {
   const db = useSQLiteContext();
   const load = useCallback(async () => {
