@@ -34,13 +34,27 @@ export default function EditTaskScreen() {
         return message;
       }}
       footer={
-        <Button
-          label="Delete task"
-          variant="danger"
-          onPress={async () => {
-            if (await remove()) router.back();
-          }}
-        />
+        <>
+          {task.completedAt === null && (
+            <Button
+              label="Start focus session"
+              variant="secondary"
+              onPress={() =>
+                router.replace({
+                  pathname: '/focus',
+                  params: { subjectId: task.subjectId, taskId: id },
+                })
+              }
+            />
+          )}
+          <Button
+            label="Delete task"
+            variant="danger"
+            onPress={async () => {
+              if (await remove()) router.back();
+            }}
+          />
+        </>
       }
     />
   );

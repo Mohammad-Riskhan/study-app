@@ -14,9 +14,10 @@ interface UnitRowProps {
   unit: Unit;
   onChangeConfidence: (confidence: UnitConfidence) => void;
   onRemove: () => void;
+  onStudy: () => void;
 }
 
-export function UnitRow({ unit, onChangeConfidence, onRemove }: UnitRowProps) {
+export function UnitRow({ unit, onChangeConfidence, onRemove, onStudy }: UnitRowProps) {
   const { colors, radius, spacing, typography } = useTheme();
   const selected = {
     weak: { backgroundColor: colors.warningLight, color: colors.warningText },
@@ -42,10 +43,18 @@ export function UnitRow({ unit, onChangeConfidence, onRemove }: UnitRowProps) {
           {unit.name}
         </Text>
         <Pressable
+          accessibilityLabel={`Study ${unit.name}`}
+          accessibilityRole="button"
+          onPress={onStudy}
+          style={styles.action}
+        >
+          <Ionicons name="timer-outline" size={22} color={colors.primary} />
+        </Pressable>
+        <Pressable
           accessibilityLabel={`Delete ${unit.name}`}
           accessibilityRole="button"
           onPress={onRemove}
-          style={styles.remove}
+          style={styles.action}
         >
           <Ionicons name="trash-outline" size={20} color={colors.textSecondary} />
         </Pressable>
@@ -103,7 +112,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontWeight: '600',
   },
-  remove: {
+  action: {
     width: 48,
     height: 48,
     alignItems: 'center',

@@ -59,6 +59,7 @@ export default function RootLayout() {
                 name="slot/[id]"
                 options={{ presentation: 'modal', title: 'Edit timetable' }}
               />
+              <Stack.Screen name="focus" options={{ title: 'Focus' }} />
               <Stack.Screen name="subjects/index" options={{ title: 'Subjects' }} />
               <Stack.Screen
                 name="subjects/new"

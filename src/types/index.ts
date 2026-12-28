@@ -119,7 +119,34 @@ export interface SubjectContents {
   tasks: number;
   exams: number;
   slots: number;
+  sessions: number;
 }
+
+/** What a focus session is for: a task, a unit (perhaps for one exam), or a subject. */
+export interface FocusTarget {
+  subjectId: string;
+  taskId: string | null;
+  unitId: string | null;
+  examId: string | null;
+}
+
+export interface StudySession extends FocusTarget {
+  id: string;
+  startedAt: string; // ISO string
+  plannedMinutes: number;
+  endedAt: string | null; // ISO string; null while running
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SessionWithNames extends StudySession {
+  subjectName: string;
+  /** The task or unit, or the subject if that was deleted. */
+  title: string;
+}
+
+/** `done` also completes the task or revises the unit; `more` starts another session. */
+export type SessionOutcome = 'done' | 'not_yet' | 'more';
 
 export type ThemeChoice = 'system' | 'light' | 'dark';
 

@@ -139,7 +139,13 @@ it('counts and deletes everything under a subject', async () => {
   const { exams, slots, subjects } = await setUp();
   await exams.create(examInput(['id-2']));
   await slots.create(tuition);
-  expect(await subjects.countContents('id-1')).toEqual({ units: 2, tasks: 0, exams: 1, slots: 1 });
+  expect(await subjects.countContents('id-1')).toEqual({
+    units: 2,
+    tasks: 0,
+    exams: 1,
+    slots: 1,
+    sessions: 0,
+  });
   await subjects.remove('id-1');
   expect(await exams.list()).toEqual([]);
   expect(await slots.list()).toEqual([]);
