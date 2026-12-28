@@ -1,11 +1,11 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ReminderSettings } from '@/components/reminder-settings';
 import { Card } from '@/components/ui/card';
 import { ChoiceChips } from '@/components/ui/choice-chips';
+import { LinkRow } from '@/components/ui/link-row';
 import { LoadState } from '@/components/ui/load-state';
 import { useSettings } from '@/hooks/use-settings';
 import { useTheme } from '@/hooks/use-theme';
@@ -18,7 +18,7 @@ const THEMES: { value: ThemeChoice; label: string }[] = [
 ];
 
 export default function SettingsScreen() {
-  const { colors, radius, spacing, typography } = useTheme();
+  const { colors, spacing, typography } = useTheme();
   const { settings, permission, error, reload, change, allowNotifications } = useSettings();
 
   if (!settings || !permission) return <LoadState error={error} onRetry={reload} />;
@@ -44,25 +44,8 @@ export default function SettingsScreen() {
           </Text>
         )}
 
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push('/subjects')}
-          style={({ pressed }) => [
-            styles.link,
-            {
-              backgroundColor: colors.card,
-              borderColor: colors.border,
-              borderRadius: radius.md,
-              opacity: pressed ? 0.8 : 1,
-              padding: spacing.md,
-            },
-          ]}
-        >
-          <Text style={[styles.linkText, { color: colors.text, fontSize: typography.base }]}>
-            Subjects and units
-          </Text>
-          <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
-        </Pressable>
+        <LinkRow label="Subjects and units" onPress={() => router.push('/subjects')} />
+        <LinkRow label="Weekly review" onPress={() => router.push('/review')} />
 
         <Card title="Appearance">
           <ChoiceChips
@@ -103,15 +86,5 @@ const styles = StyleSheet.create({
   },
   title: {
     fontWeight: '800',
-  },
-  link: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderWidth: 1,
-    minHeight: 48,
-  },
-  linkText: {
-    fontWeight: '700',
   },
 });

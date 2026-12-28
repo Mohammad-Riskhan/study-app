@@ -50,11 +50,19 @@ export function createTaskRepository(db: Database, stamp: Stamp = defaultStamp) 
          JOIN subjects s ON s.id = t.subject_id
          ORDER BY t.due_date, t.created_at`
       );
-      return rows.map((row) => ({
-        ...toTask(row),
-        subjectName: row.subject_name,
-        subjectColor: row.subject_color,
-      }));
+      return rows.map(toTaskWithSubject);
+    },
+
+    /** Unfinished tasks that were added for a missed class, sorted by due date. */
+    async listCatchUps(): Promise<TaskWithSubject[]> {
+      const rows = await db.getAllAsync<TaskWithSubjectRow>(
+        `SELECT t.*, s.name AS subject_name, s.color AS subject_color
+         FROM tasks t
+         JOIN subjects s ON s.id = t.subject_id
+         WHERE t.completed_at IS NULL AND t.id IN (SELECT task_id FROM missed_classes)
+         ORDER BY t.due_date, t.created_at`
+      );
+      return rows.map(toTaskWithSubject);
     },
 
     async findById(id: string): Promise<Task | null> {
@@ -120,6 +128,14 @@ export function createTaskRepository(db: Database, stamp: Stamp = defaultStamp) 
 
     /** Puts back a deleted task exactly as it was. */
     restore: insert,
+  };
+}
+
+function toTaskWithSubject(row: TaskWithSubjectRow): TaskWithSubject {
+  return {
+    ...toTask(row),
+    subjectName: row.subject_name,
+    subjectColor: row.subject_color,
   };
 }
 

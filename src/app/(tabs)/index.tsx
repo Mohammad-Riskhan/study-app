@@ -7,6 +7,7 @@ import { RunningSession } from '@/components/focus/running-session';
 import { NowCard } from '@/components/now-card';
 import { TaskRow } from '@/components/tasks/task-row';
 import { Button } from '@/components/ui/button';
+import { LinkRow } from '@/components/ui/link-row';
 import { LoadState } from '@/components/ui/load-state';
 import { useNow } from '@/hooks/use-now';
 import { usePlan } from '@/hooks/use-plan';
@@ -16,6 +17,7 @@ import { summariseDay } from '@/services/day-summary';
 import { getNextAction, isSnoozed, type NextAction } from '@/services/next-action';
 import { isPast } from '@/services/revision-pace';
 import { groupTasks } from '@/services/task-list';
+import { isReviewDay } from '@/services/weekly-review';
 import { dateToDay, formatTodayDate } from '@/utils/date';
 
 export default function TodayScreen() {
@@ -135,6 +137,14 @@ export default function TodayScreen() {
           <Text style={{ color: colors.textSecondary, fontSize: typography.sm }}>
             {facts.join(' · ')}
           </Text>
+        )}
+
+        {isReviewDay(now) && (
+          <LinkRow
+            label="Your week in review"
+            detail="What you got done, and where to start next week"
+            onPress={() => router.push('/review')}
+          />
         )}
 
         {dueNow.length > 0 && (
