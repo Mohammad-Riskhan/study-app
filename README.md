@@ -79,7 +79,7 @@ npm run typecheck
 npm test
 ```
 
-GitHub Actions is set up to run the same three on every pull request and on `main`.
+GitHub Actions runs the same three on every pull request, and on every push to `main` and `development`.
 
 ## Status
 

@@ -41,4 +41,4 @@ The app id is `com.studyplanner.alevel`. Change it in `app.json` before any stor
 
 - [ ] Add screenshots in both themes and a short demo GIF to the README, using the sample data
 - [ ] Test with students, and update the [case study](case-study.md)
-- [ ] Tag `v1.0.0`
+- [ ] Merge `development` into `main`, and tag it `v1.0.0`
