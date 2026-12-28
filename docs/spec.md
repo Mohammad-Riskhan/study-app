@@ -31,7 +31,7 @@ Principles:
 
 ## 2. What exists today
 
-Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router with typed routes, React Compiler on. P1 to P5 are built.
+Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router with typed routes, React Compiler on. P1 to P6 are built.
 
 | Area | State |
 | --- | --- |
@@ -41,6 +41,9 @@ Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router with 
 | Exams: units covered, revision progress and pace | Working |
 | Timetable: school, tuition and self-study slots, free time, overlap warnings | Working |
 | Today: Now card using classes, tasks and exam units, "Not now", other due tasks | Working |
+| Past papers: marks, a chart for each part, marking units weak | Working |
+| Missed classes with a catch-up task | Working |
+| Weekly review | Working |
 | Lint, layer rules, tests, GitHub Actions | Set up |
 | Focus sessions: 25, 45 or 60 minutes, "Finished it?" at the end | Working |
 | Reminders for tasks, exams, classes, mornings and focus sessions | Working in tests; delivery still to be checked on real phones |
@@ -49,7 +52,6 @@ Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router with 
 ### 2.1 Known gaps
 
 - A unit cannot be renamed or reordered yet; delete it and add it again.
-- Missed classes and catch-up tasks come in P6.
 - Units added to a subject later are not added to its existing exams; edit the exam to include them.
 - Morning summaries are planned 7 days ahead, so they stop if the app is not opened for a week.
 - Undoing the deletion of a task, or of an exam, does not reconnect its past focus sessions. Their time still counts for the subject.
@@ -131,7 +133,9 @@ Within an exam, weak units come first, then syllabus order. Units use 45 minutes
 - Slot types: **school**, **tuition** and **self-study**. School slots can cover a whole morning without a subject; the other two need one.
 - School and tuition count as busy. Self-study counts as free time for that subject.
 - The end must be after the start. Overlaps show a warning but can be saved. Gaps are shown: "Free 11:00 AM – 2:00 PM".
-- **Missed a class?** Mark it missed and the app offers a catch-up task due before the next class in that subject. For A/L, catching up is more useful than counting a percentage.
+- **Missed a class?** Mark it on the Now card during the class, or by opening the class in the timetable. The app adds a catch-up task, due when the subject's next class starts, and offers undo. For A/L, catching up is more useful than counting a percentage.
+- Only the latest class of a slot can be marked. A school slot without a subject is recorded without a task.
+- A class marked as missed today no longer counts as busy, so the Now card moves on.
 - Not in v1: alternating weeks, holidays, and slots that cross midnight.
 
 ### 4.5 Reminders
@@ -163,14 +167,16 @@ Local notifications only, so no server is needed.
 ### 4.7 Past papers
 
 - Log a paper: subject, year, type (past, model or term test), part (MCQ, structured and essay, or full), marks and total.
-- Each subject shows papers done and a chart of percentage marks over time. MCQ and written parts are charted separately.
-- After logging, choose the units that went badly. They are marked weak and move up in revision.
+- Each subject shows papers done and a chart of percentage marks over time. MCQ, written and full papers are charted separately, 10 papers at most, once a part has 2 papers.
+- After logging, choose the units that went badly. They are marked weak and move up in revision. Deleting the paper later does not change the units back.
 
 Marks come only from what the student enters. The app does not predict grades or Z-scores.
 
 ### 4.8 Weekly review
 
-A Sunday summary on Today: tasks done, study hours per subject, papers done, classes to catch up on, and the subject that got the least time. It ends with one suggestion for the coming week.
+A summary of the week from Monday to Sunday: tasks done, study time per subject, papers done, classes to catch up on, and the subject that got the least time. Today links to it on Sundays, and Settings on any day.
+
+It gives one suggestion for the coming week, the first that applies: an exam within 14 days that is behind, a class to catch up on, the least studied subject, or a first focus session.
 
 ### 4.9 Settings
 
@@ -201,7 +207,7 @@ src/app/
   _layout.tsx           database provider, theme, stack
   (tabs)/               the five existing tabs
   subjects/index.tsx    subjects/new.tsx
-  subjects/[id]/        index.tsx (units, later papers), edit.tsx
+  subjects/[id]/        index.tsx (units), papers.tsx, edit.tsx
   task/new.tsx          task/[id].tsx
   exam/new.tsx          exam/[id]/        index.tsx, edit.tsx
   slot/new.tsx          slot/[id].tsx
@@ -224,12 +230,12 @@ Tables with an `id` use a UUID and also have `created_at` and `updated_at`.
 | `timetable_slots` | id, type, subject_id (optional), title, day_of_week (0 = Sunday), start_time, end_time, location | P4 |
 | `settings` | key, value | P5 |
 | `study_sessions` | id, subject_id, task_id, unit_id, exam_id, started_at, planned_minutes, ended_at (empty while running) | P5 |
-| `missed_classes` | id, slot_id, date, task_id | P6 |
+| `missed_classes` | id, slot_id, day (local YYYY-MM-DD), task_id | P6 |
 | `paper_attempts` | id, subject_id, year, type, part, marks, total_marks, done_at | P6 |
 
 Rules:
 
-- Deleting a subject deletes everything under it. Deleting an exam or unit deletes its `exam_units` rows. Deleting a task, unit or exam keeps its study sessions and clears the link.
+- Deleting a subject deletes everything under it. Deleting an exam or unit deletes its `exam_units` rows. Deleting a catch-up task keeps the missed class. Deleting a task, unit or exam keeps its study sessions and clears the link.
 - Index `tasks(completed_at, due_date)`, `exams(exam_date)` and `timetable_slots(day_of_week, start_time)`.
 - Due and exam dates are stored as UTC ISO strings and grouped by the phone's local day. Class times stay as local `HH:mm`.
 - Schema versions use `PRAGMA user_version`. Released migrations are never edited.
@@ -252,7 +258,7 @@ Rules:
 | **P3** Tasks and Today | Task screens, first Now card using tasks only | Done in code and tests; still to be checked on real phones |
 | **P4** Timetable and exams | Slots, exams, unit revision, full Now card rules | Done in code and tests; still to be checked on real phones |
 | **P5** Reminders and focus | Notifications, focus sessions, theme choice | Done in code and tests; still to be checked on real phones |
-| **P6** A/L tools | Past papers, missed classes, weekly review | A logged paper updates weak units and the review |
+| **P6** A/L tools | Past papers, missed classes, weekly review | Done in code and tests; still to be checked on real phones |
 | **P7** Portfolio release | Backup, sample data, accessibility, section 9 | Someone new can understand and try the app from the README alone |
 
 P2 to P4 already make a presentable portfolio piece. Show P3 to a few A/L students, and change the Now card early if it does not help them.
