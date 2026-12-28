@@ -202,6 +202,7 @@ export interface Settings {
   classReminders: boolean;
   morningSummary: boolean;
   morningTime: string; // "HH:mm" (24-hour)
+  hasSampleData: boolean; // Shows a label until the sample data is cleared
 }
 
 /** A notification the phone should show. Weekly ones repeat until cancelled. */
