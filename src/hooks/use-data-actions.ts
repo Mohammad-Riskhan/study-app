@@ -1,10 +1,10 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 
-import { createBackupRepository } from '@/repositories/backup.repository';
 import type { Backup } from '@/types';
 import { BackupError } from '@/types/errors';
 import { chooseBackup, exportBackup, restoreBackup } from '@/use-cases/backup';
+import { clearSampleData } from '@/use-cases/sample-data';
 
 import { notifyDataChanged, notifyWritten } from './data-changed';
 
@@ -57,7 +57,7 @@ export function useDataActions() {
       ),
     deleteAll: () =>
       replace(
-        () => createBackupRepository(db).deleteAll(),
+        () => clearSampleData(db),
         'Everything was deleted.',
         'Could not delete your data. Please try again.'
       ),

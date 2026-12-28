@@ -13,6 +13,7 @@ export function readSettings(saved: Record<string, unknown>): Settings {
     examReminders: isBoolean,
     classReminders: isBoolean,
     morningSummary: isBoolean,
+    hasSampleData: isBoolean,
     morningTime: (value) => typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value),
   };
   const valid = Object.entries(isValid)

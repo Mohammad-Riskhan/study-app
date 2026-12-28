@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState } from '@/components/empty-state';
 import { RunningSession } from '@/components/focus/running-session';
 import { NowCard } from '@/components/now-card';
+import { SampleDataBanner } from '@/components/sample-data-banner';
 import { TaskRow } from '@/components/tasks/task-row';
 import { Button } from '@/components/ui/button';
 import { LinkRow } from '@/components/ui/link-row';
@@ -32,6 +33,8 @@ export default function TodayScreen() {
     toggleRevised,
     snoozeUnit,
     markMissed,
+    loadSample,
+    clearSample,
   } = usePlan();
 
   if (!plan) return <LoadState error={error} onRetry={reload} />;
@@ -104,6 +107,8 @@ export default function TodayScreen() {
           </Text>
         )}
 
+        {plan.hasSampleData && <SampleDataBanner onClear={() => void clearSample()} />}
+
         {session && (
           <RunningSession now={now} session={session} onPress={() => router.push('/focus')} />
         )}
@@ -130,6 +135,14 @@ export default function TodayScreen() {
             icon="checkmark-circle-outline"
             title="All clear!"
             message="Add a task and it will show up here when it matters."
+          />
+        )}
+
+        {plan.isEmpty && (
+          <Button
+            label="Try it with sample data"
+            variant="secondary"
+            onPress={() => void loadSample()}
           />
         )}
 

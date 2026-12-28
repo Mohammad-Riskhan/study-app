@@ -8,4 +8,5 @@ export const DEFAULT_SETTINGS: Settings = {
   classReminders: false,
   morningSummary: false,
   morningTime: '06:00',
+  hasSampleData: false,
 };
