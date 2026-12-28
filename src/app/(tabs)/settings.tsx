@@ -2,11 +2,13 @@ import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { DataSettings } from '@/components/data-settings';
 import { ReminderSettings } from '@/components/reminder-settings';
 import { Card } from '@/components/ui/card';
 import { ChoiceChips } from '@/components/ui/choice-chips';
 import { LinkRow } from '@/components/ui/link-row';
 import { LoadState } from '@/components/ui/load-state';
+import { useDataActions } from '@/hooks/use-data-actions';
 import { useSettings } from '@/hooks/use-settings';
 import { useTheme } from '@/hooks/use-theme';
 import type { ThemeChoice } from '@/types';
@@ -20,6 +22,7 @@ const THEMES: { value: ThemeChoice; label: string }[] = [
 export default function SettingsScreen() {
   const { colors, spacing, typography } = useTheme();
   const { settings, permission, error, reload, change, allowNotifications } = useSettings();
+  const data = useDataActions();
 
   if (!settings || !permission) return <LoadState error={error} onRetry={reload} />;
 
@@ -63,11 +66,14 @@ export default function SettingsScreen() {
           onChange={(key, value) => void change(key, value)}
         />
 
-        <Card title="Your data">
-          <Text style={caption}>
-            Everything is saved on this phone only. No account or internet is needed.
-          </Text>
-        </Card>
+        <DataSettings
+          isBusy={data.isBusy}
+          status={data.status}
+          onChoose={data.choose}
+          onDeleteAll={() => void data.deleteAll()}
+          onExport={() => void data.exportData()}
+          onRestore={(backup) => void data.restore(backup)}
+        />
 
         <Card title="About Study Planner">
           <Text style={caption}>
