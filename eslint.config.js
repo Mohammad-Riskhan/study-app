@@ -11,6 +11,10 @@ function layer(folders, forbidden) {
 }
 
 const DATA = { group: ['@/db/*', '@/repositories/*', 'expo-sqlite'], message: 'Use a hook.' };
+const PLATFORM = {
+  group: ['@/platform/*', '@/use-cases/*', 'expo-notifications'],
+  message: 'Use a hook.',
+};
 const UI = {
   group: ['react', 'react-native', 'expo-router', '@/app/*', '@/components/*', '@/hooks/*'],
   message: 'This layer must not depend on the UI.',
@@ -19,7 +23,7 @@ const UI = {
 module.exports = defineConfig([
   globalIgnores(['dist/*', 'coverage/*', '.expo/*']),
   expoConfig,
-  layer(['app', 'components'], [DATA]),
+  layer(['app', 'components'], [DATA, PLATFORM]),
   layer(['hooks'], [{ group: ['@/app/*', '@/components/*'], message: 'Hooks must not use UI.' }]),
   layer(['repositories', 'db'], [UI]),
   layer(['services', 'types'], [UI, DATA]),
