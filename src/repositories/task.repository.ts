@@ -62,16 +62,19 @@ export function createTaskRepository(db: Database, stamp: Stamp = defaultStamp) 
       return row ? toTask(row) : null;
     },
 
-    async create(input: TaskInput): Promise<void> {
+    /** Resolves to the new task's id. */
+    async create(input: TaskInput): Promise<string> {
       const now = stamp.now();
+      const id = stamp.newId();
       await insert({
         ...input,
-        id: stamp.newId(),
+        id,
         completedAt: null,
         snoozedUntil: null,
         createdAt: now,
         updatedAt: now,
       });
+      return id;
     },
 
     /** Saves the form fields. Editing a task also ends any "Not now". */
