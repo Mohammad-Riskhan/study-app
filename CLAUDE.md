@@ -24,13 +24,15 @@ Read these before implementing a feature:
 
 Screens → hooks → repositories (the only place with SQL) → SQLite. Hooks also call `src/services`, which holds pure rules: they take data and `now` as arguments and never read the clock, database or phone. Repositories receive their database as an argument.
 
-P1–P4 are built. Tasks are the reference example: `useTasks` → `createTaskRepository(db)`, with rules in `src/services/next-action.ts`. ESLint enforces the layer boundaries.
+P1–P5 are built. Tasks are the reference example: `useTasks` → `createTaskRepository(db)`, with rules in `src/services/next-action.ts`. ESLint enforces the layer boundaries.
 
 - Screens load through `useFocusedQuery`; its `load` must be memoised. Writes go through `run()`.
 - Reversible actions call `useUndo()`. Its bar is in the root layout and reloads the visible screen through `notifyDataChanged()`.
 - `useNow()` is the only clock for screens; pass its value to services.
 - Schema changes are new files in `src/db/migrations/`, appended to the list. Never edit a released one.
 - Today loads everything through `usePlan()`. `getNextAction` returns a class, task or exam unit.
+- Reminders are never scheduled or cancelled by hand. `planReminders` returns every reminder the data calls for, and `syncReminders` makes the phone match. Writes outside `run()` must call `notifyWritten()` so that it runs.
+- `src/platform` wraps native APIs and `src/use-cases` holds work that spans several parts. Only hooks and the root layout import them.
 - Class times are local "HH:mm" strings. Convert with `clockToDate` and `dateToClock`; never store them as dates.
 - Build forms from `Form`, `Field` and `TextField` in `src/components/ui/form.tsx`, and test data from `src/testing/fixtures.ts`.
 
@@ -39,6 +41,8 @@ P1–P4 are built. Tasks are the reference example: `useTasks` → `createTaskRe
 - `openTestDatabase()` runs repositories against real SQLite through `node:sqlite` (Node 24).
 - In screen tests, pass routes to `renderRouter` as components, not a folder path: on Windows the path form loads a second React.
 - Do not pass an async callback to `waitFor`; the overlapping `act()` breaks later tests.
+- Every test uses `src/testing/fake-notifications.ts` in place of `expo-notifications`; read or set `phone` to check reminders.
+- Changing the `jest` config empties its cache, and the next run takes several minutes. Let it finish.
 - In styles, avoid reading a property named `value` (`option.value`): Reanimated's Babel plugin treats it as a shared value.
 
 ## Conventions
@@ -49,6 +53,8 @@ P1–P4 are built. Tasks are the reference example: `useTasks` → `createTaskRe
 
 - `withExclusiveTransactionAsync()` opens a new connection where `PRAGMA foreign_keys = ON` does not apply. Use `withTransactionAsync()` when cascades matter.
 - Weekly notifications count weekdays 1–7 from Sunday; `dayOfWeek` in this app is 0–6 from Sunday.
+
+- Notification permission on Android 13+ reads as "denied" before the first request. Check `canAskAgain`, not `status`.
 
 ## Git
 

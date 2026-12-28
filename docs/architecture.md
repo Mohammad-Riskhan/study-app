@@ -46,14 +46,14 @@ Arrows show which layer may import which. Any layer may also use domain types an
 | Presentation | `src/app` | Routes and screen layout | Contain SQL or business rules |
 | Presentation | `src/components` | Reusable UI; receives data through props | Load data |
 | Application | `src/hooks` | Load data for a screen; hold loading and error state | Contain SQL |
-| Application | `src/use-cases` *planned* | Actions that touch more than one part, such as completing a task and cancelling its reminders | Import React |
+| Application | `src/use-cases` | Work that spans several parts: opening the app, finishing a focus session, syncing reminders | Import React |
 | Domain | `src/services` | Pure rules: next action, free time, revision pace, task grouping | Read the clock, database or phone |
 | Domain | `src/types` | Shared types | Import from any other layer |
 | Data | `src/repositories` | The only place with SQL; converts rows to domain types | Decide business rules |
 | Data | `src/db` | Opening the database and running migrations | Be imported by screens |
-| Platform | `src/platform` *planned* | Wrappers for notifications, haptics and files | Decide business rules |
+| Platform | `src/platform` | Wrappers for notifications and the app theme; later also files | Decide business rules |
 
-`src/constants` and `src/utils` hold theme tokens and small pure helpers that any layer may use. The one exception to the table is `src/app/_layout.tsx`, which sets up the database provider for the whole app.
+`src/constants` and `src/utils` hold theme tokens and small pure helpers that any layer may use. The one exception to the table is `src/app/_layout.tsx`, which sets up the database provider and opens the app through `startApp`.
 
 A simple save, such as adding a subject, goes straight from the hook to the repository. Use-cases are only for actions with several steps.
 
@@ -67,11 +67,11 @@ src/
     subjects/
     ui/            generic building blocks
   hooks/           use-subjects.ts, use-theme.ts
-  use-cases/       planned: complete-task.ts
+  use-cases/       start-app.ts, finish-session.ts, sync-reminders.ts
   services/        next-action.ts, timetable.ts, revision-pace.ts, task-list.ts and others
   repositories/    one per main table
   db/              client.ts, migrations/
-  platform/        planned: notifications.ts
+  platform/        notifications.ts, appearance.ts
   types/
   constants/
   utils/
@@ -82,30 +82,32 @@ Naming: files in `kebab-case`, components in `PascalCase`, hooks start with `use
 
 ## 5. How data moves
 
-Completing a task from the Now card, as it will work once reminders exist in P5. Until then, `useTaskActions` calls the repository directly:
+Completing a task from the Now card:
 
 ```mermaid
 sequenceDiagram
   participant S as Today screen
-  participant H as useTasks (hook)
-  participant U as completeTask (use-case)
+  participant H as usePlan (hook)
   participant R as taskRepository
-  participant N as notifications
   participant L as getNextAction (service)
+  participant U as syncReminders (use-case)
+  participant N as notifications (platform)
   S->>H: Done pressed
-  H->>U: completeTask(id, now)
-  U->>R: mark completed
-  U->>N: cancel reminders
+  H->>R: mark completed
+  H-)U: a write finished
   H->>R: load current data
-  H->>L: getNextAction(now, data)
-  L-->>H: next action and reason
-  H-->>S: updated Now card
+  H-->>S: tasks, exams and slots
+  S->>L: getNextAction(now, data)
+  L-->>S: next action and reason
+  U->>U: planReminders(now, all data)
+  U->>N: cancel and schedule the differences
 ```
 
 - **State:** SQLite holds saved data, hooks hold screen state, and forms hold their own input. There is no global state library. Hooks reload after a write and when a screen gains focus.
 - **Writes go through `run()`** from `useFocusedQuery`, which reports failures and reloads the screen.
 - **Undo** is offered through `useUndo()`. The bar lives in the root layout, so it survives closing a screen; `notifyDataChanged()` then reloads whichever screen is visible.
 - **Today** loads tasks, exams and slots together through `usePlan()`, because the Now card compares them.
+- **Reminders are compared, not tracked.** `planReminders` is a pure function that returns every reminder the saved data calls for. `syncReminders` compares that list with what the phone has scheduled and changes only the differences. It runs after every write, and when the app opens or returns. Actions therefore never cancel reminders themselves, and undo and cascading deletes need no extra code.
 - **Dependencies are passed in.** A repository is created with a database, for example `createSubjectRepository(db)`, so tests can supply a temporary one. The hook gets `db` from `useSQLiteContext()`.
 - **Time is passed in** as `now`, so tests can check midnight and deadlines.
 
@@ -185,6 +187,7 @@ For each change:
 | Layered folders, not feature folders | The app is small and already organised this way | One feature is spread over several folders |
 | SQL behind repositories, no ORM | Few tables, simple queries, one less dependency | Rows are mapped to types by hand |
 | No global state library | SQLite already holds shared data | Screens reload on focus |
+| Compare all reminders after each write, not ids stored on each item | No action can forget to cancel a reminder; a missed update repairs itself | Reads the whole plan on every write |
 | Rules, not AI, for the Now card | Instant, offline, testable, can explain itself | Weights need tuning by hand |
 
 Reconsider feature folders if a layer grows past about 30 files, and a state library if reloading becomes visibly slow.
@@ -193,4 +196,4 @@ Reconsider feature folders if a layer grows past about 30 files, and a state lib
 
 | Today | Needed | Phase |
 | --- | --- | --- |
-| No `src/use-cases` or `src/platform` | Add with reminders, the first action that needs them | P5 |
+| No backup of the data on the phone | Export and import, through a file wrapper in `src/platform` | P7 |

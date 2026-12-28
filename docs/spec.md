@@ -1,6 +1,6 @@
 # Study Planner: Product and Technical Spec
 
-Updated 24 Dec 2026. Section 2 describes what exists today. Everything from section 3 on is the plan.
+Updated 28 Dec 2026. Section 2 describes what exists today. Everything from section 3 on is the plan.
 
 **Decisions made**
 
@@ -31,7 +31,7 @@ Principles:
 
 ## 2. What exists today
 
-Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router with typed routes, React Compiler on. P1 to P4 are built.
+Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router with typed routes, React Compiler on. P1 to P5 are built.
 
 | Area | State |
 | --- | --- |
@@ -42,14 +42,17 @@ Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router with 
 | Timetable: school, tuition and self-study slots, free time, overlap warnings | Working |
 | Today: Now card using classes, tasks and exam units, "Not now", other due tasks | Working |
 | Lint, layer rules, tests, GitHub Actions | Set up |
-| Reminders | Not started |
+| Focus sessions: 25, 45 or 60 minutes, "Finished it?" at the end | Working |
+| Reminders for tasks, exams, classes, mornings and focus sessions | Working in tests; delivery still to be checked on real phones |
+| Theme choice: same as phone, light or dark | Working |
 
 ### 2.1 Known gaps
 
 - A unit cannot be renamed or reordered yet; delete it and add it again.
 - Missed classes and catch-up tasks come in P6.
 - Units added to a subject later are not added to its existing exams; edit the exam to include them.
-- **Open** stands in for **Start** on the Now card until focus sessions exist (P5).
+- Morning summaries are planned 7 days ahead, so they stop if the app is not opened for a week.
+- Undoing the deletion of a task, or of an exam, does not reconnect its past focus sessions. Their time still counts for the subject.
 
 ### 2.2 Repository
 
@@ -73,7 +76,8 @@ Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router with 
   Today: 3 tasks · 1 class · term test in 8 days
 ```
 
-- **Start** opens a focus session (section 4.6). Until P5 the button is **Open**, which opens the task.
+- **Start** opens a focus session (section 4.6). Tapping the title opens the task or exam.
+- A running session is shown above the card and leads back to the timer.
 - **Done** completes the item, with undo, and shows the next action.
 - **Not now** hides the item for 2 hours and shows the next one.
 
@@ -141,13 +145,19 @@ Local notifications only, so no server is needed.
 | Class | 15 minutes before; off until enabled |
 | Morning summary | 6:00 AM; off until enabled |
 
-Ask for permission when the student first saves something with a reminder, not at launch. Editing, completing or deleting an item must cancel its old reminders.
+- Ask for permission when the student first saves something with a reminder, not at launch.
+- Task and exam reminders that would arrive between 9 PM and 6 AM are sent at 8 PM before that night. Without this, a task due at 11:59 PM, the default, would send a reminder at 11:59 PM the day before.
+- The morning summary is skipped on days with nothing on them. Its time can be changed.
+- Tapping a reminder opens the task, exam, timetable or timer it is about.
+- Editing, completing or deleting an item leaves no old reminder behind. After every change, the app works out the full list of reminders and makes the phone match it.
 
 ### 4.6 Focus session
 
 - Start from the Now card, a task or a unit. Choose 25, 45 or 60 minutes.
 - Remaining time is calculated from the saved start time, so it stays correct if the app is closed.
-- When it ends: "Finished it?" with Yes, Not yet, or Add 15 minutes.
+- When it ends, or is stopped early: "Finished it?" **Yes** also completes the task or revises the exam unit. **Not yet** only saves the time. **Add 15 minutes** starts a new session for the same item.
+- Only one session can run at a time. A notification announces the end.
+- Time after the planned end does not count as study, and sessions under 1 minute are not kept.
 - Sessions are saved per subject and feed the weekly review.
 
 ### 4.7 Past papers
@@ -196,7 +206,7 @@ src/app/
   exam/new.tsx          exam/[id]/        index.tsx, edit.tsx
   slot/new.tsx          slot/[id].tsx
   paper/new.tsx         paper/[id].tsx
-  focus.tsx
+  focus.tsx             start a session, or the running timer
   review.tsx
 ```
 
@@ -208,18 +218,18 @@ Tables with an `id` use a UUID and also have `created_at` and `updated_at`.
 | --- | --- | --- |
 | `subjects` | id, name, color | P2 |
 | `units` | id, subject_id, name, position, confidence | P2 |
-| `tasks` | id, subject_id, title, notes, due_date, priority, estimate_minutes, completed_at (empty while pending), snoozed_until; reminder_ids in P5 | P3 |
-| `exams` | id, subject_id, title, type, exam_date, location; reminder_ids in P5 | P4 |
+| `tasks` | id, subject_id, title, notes, due_date, priority, estimate_minutes, completed_at (empty while pending), snoozed_until | P3 |
+| `exams` | id, subject_id, title, type, exam_date, location | P4 |
 | `exam_units` | exam_id, unit_id, is_revised, snoozed_until | P4 |
-| `timetable_slots` | id, type, subject_id (optional), title, day_of_week (0 = Sunday), start_time, end_time, location; reminder_ids in P5 | P4 |
+| `timetable_slots` | id, type, subject_id (optional), title, day_of_week (0 = Sunday), start_time, end_time, location | P4 |
 | `settings` | key, value | P5 |
-| `study_sessions` | id, subject_id, task_id, unit_id, started_at, planned_minutes, ended_at | P5 |
+| `study_sessions` | id, subject_id, task_id, unit_id, exam_id, started_at, planned_minutes, ended_at (empty while running) | P5 |
 | `missed_classes` | id, slot_id, date, task_id | P6 |
 | `paper_attempts` | id, subject_id, year, type, part, marks, total_marks, done_at | P6 |
 
 Rules:
 
-- Deleting a subject deletes everything under it. Deleting an exam or unit deletes its `exam_units` rows. Deleting a task or unit keeps its study sessions and clears the link.
+- Deleting a subject deletes everything under it. Deleting an exam or unit deletes its `exam_units` rows. Deleting a task, unit or exam keeps its study sessions and clears the link.
 - Index `tasks(completed_at, due_date)`, `exams(exam_date)` and `timetable_slots(day_of_week, start_time)`.
 - Due and exam dates are stored as UTC ISO strings and grouped by the phone's local day. Class times stay as local `HH:mm`.
 - Schema versions use `PRAGMA user_version`. Released migrations are never edited.
@@ -229,8 +239,9 @@ Rules:
 - **SQLite:** `withExclusiveTransactionAsync()` opens a new connection where `foreign_keys = ON` does not apply. Use `withTransactionAsync()` when cascades matter.
 - **Weekdays:** weekly notifications count 1–7 from Sunday, while our `day_of_week` is 0–6. Convert in one tested helper.
 - **Exact alarms:** Android 14 and later deny these by default for new installs. v1 uses the default delivery, so a reminder may arrive a little late.
+- **Notification permission:** Android 13 and later report "denied" before the student has been asked, so the app goes by `canAskAgain`.
 - **Expo Go:** SQLite and local notifications both work there, so v1 can be tested on Android and iPhone without a custom build.
-- **iOS** (not from the Expo docs): only 64 notifications can be pending, so schedule the nearest ones and top up when the app opens.
+- **iOS** (not from the Expo docs): only 64 notifications can be pending, so the app schedules the nearest 60 and tops up when it opens.
 
 ## 7. Build plan
 
@@ -240,7 +251,7 @@ Rules:
 | **P2** Data and subjects | Clean-up, SQLite, migrations, subjects and units, ESLint and tests | Done in code and tests; still to be checked on real phones |
 | **P3** Tasks and Today | Task screens, first Now card using tasks only | Done in code and tests; still to be checked on real phones |
 | **P4** Timetable and exams | Slots, exams, unit revision, full Now card rules | Done in code and tests; still to be checked on real phones |
-| **P5** Reminders and focus | Notifications, focus sessions, theme choice | Editing or deleting an item leaves no old reminder behind |
+| **P5** Reminders and focus | Notifications, focus sessions, theme choice | Done in code and tests; still to be checked on real phones |
 | **P6** A/L tools | Past papers, missed classes, weekly review | A logged paper updates weak units and the review |
 | **P7** Portfolio release | Backup, sample data, accessibility, section 9 | Someone new can understand and try the app from the README alone |
 
