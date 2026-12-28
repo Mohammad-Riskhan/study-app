@@ -2,7 +2,7 @@ import { type PropsWithChildren, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { notifyDataChanged } from '@/hooks/data-changed';
+import { notifyDataChanged, notifyWritten } from '@/hooks/data-changed';
 import { useTheme } from '@/hooks/use-theme';
 import { UndoContext, type UndoOffer } from '@/hooks/use-undo';
 
@@ -28,6 +28,7 @@ export function UndoProvider({ children }: PropsWithChildren) {
     try {
       await offer.undo();
       notifyDataChanged();
+      notifyWritten();
     } catch (error) {
       console.error(error);
       setOffer({ ...offer, message: 'Could not undo. Try again.' });

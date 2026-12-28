@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ReminderSettings } from '@/components/reminder-settings';
 import { Card } from '@/components/ui/card';
 import { ChoiceChips } from '@/components/ui/choice-chips';
 import { LoadState } from '@/components/ui/load-state';
@@ -18,9 +19,9 @@ const THEMES: { value: ThemeChoice; label: string }[] = [
 
 export default function SettingsScreen() {
   const { colors, radius, spacing, typography } = useTheme();
-  const { settings, error, reload, setTheme } = useSettings();
+  const { settings, permission, error, reload, change, allowNotifications } = useSettings();
 
-  if (!settings) return <LoadState error={error} onRetry={reload} />;
+  if (!settings || !permission) return <LoadState error={error} onRetry={reload} />;
 
   const caption = { color: colors.textSecondary, fontSize: typography.sm };
 
@@ -68,9 +69,16 @@ export default function SettingsScreen() {
             label="Theme"
             options={THEMES}
             selected={settings.theme}
-            onSelect={(theme) => void setTheme(theme)}
+            onSelect={(theme) => void change('theme', theme)}
           />
         </Card>
+
+        <ReminderSettings
+          permission={permission}
+          settings={settings}
+          onAllow={() => void allowNotifications()}
+          onChange={(key, value) => void change(key, value)}
+        />
 
         <Card title="Your data">
           <Text style={caption}>

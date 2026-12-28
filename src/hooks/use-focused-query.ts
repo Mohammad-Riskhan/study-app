@@ -1,7 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import { onDataChanged } from './data-changed';
+import { notifyWritten, onDataChanged } from './data-changed';
 
 /** Runs a write and reports failures. See `run` in useFocusedQuery. */
 export type RunWrite = (write: () => Promise<void>, reloadAfter?: boolean) => Promise<boolean>;
@@ -44,6 +44,7 @@ export function useFocusedQuery<T>(load: () => Promise<T>) {
         setError('Could not save that change. Please try again.');
         return false;
       }
+      notifyWritten();
       if (reloadAfter) await reload();
       return true;
     },
