@@ -19,7 +19,6 @@ Use an Android phone and an iPhone (or simulator), in light and dark mode.
 
 ## 2. Publish the code
 
-- [ ] Decide on the copyright line in `LICENSE`, which still names Expo's template
 - [ ] Push to a public GitHub repository, and check that the Actions run passes
 
 ## 3. Build the Android APK
