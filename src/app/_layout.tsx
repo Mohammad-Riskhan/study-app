@@ -76,6 +76,7 @@ export default function RootLayout() {
                 name="paper/[id]"
                 options={{ presentation: 'modal', title: 'Edit paper' }}
               />
+              <Stack.Screen name="review" options={{ title: 'Weekly review' }} />
               <Stack.Screen name="focus" options={{ title: 'Focus' }} />
               <Stack.Screen name="subjects/index" options={{ title: 'Subjects' }} />
               <Stack.Screen

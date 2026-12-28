@@ -45,6 +45,15 @@ export function createPaperRepository(db: Database, stamp: Stamp = defaultStamp)
       return rows.map(toPaper);
     },
 
+    /** Papers of every subject done at this ISO time or later. */
+    async listSince(doneAt: string): Promise<Paper[]> {
+      const rows = await db.getAllAsync<PaperRow>(
+        'SELECT * FROM paper_attempts WHERE done_at >= ? ORDER BY done_at',
+        doneAt
+      );
+      return rows.map(toPaper);
+    },
+
     async findById(id: string): Promise<Paper | null> {
       const row = await db.getFirstAsync<PaperRow>('SELECT * FROM paper_attempts WHERE id = ?', id);
       return row ? toPaper(row) : null;

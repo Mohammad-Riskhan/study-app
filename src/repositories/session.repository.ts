@@ -1,5 +1,5 @@
 import type { Database } from '@/db/database';
-import type { FocusTarget, SessionWithNames } from '@/types';
+import type { FocusTarget, SessionWithNames, StudySession } from '@/types';
 
 import { defaultStamp, type Stamp } from './stamp';
 
@@ -14,6 +14,9 @@ interface SessionRow {
   ended_at: string | null;
   created_at: string;
   updated_at: string;
+}
+
+interface SessionWithNamesRow extends SessionRow {
   subject_name: string;
   title: string;
 }
@@ -22,7 +25,7 @@ export function createSessionRepository(db: Database, stamp: Stamp = defaultStam
   return {
     /** The session in progress. It keeps running until the student ends it. */
     async findRunning(): Promise<SessionWithNames | null> {
-      const row = await db.getFirstAsync<SessionRow>(
+      const row = await db.getFirstAsync<SessionWithNamesRow>(
         `SELECT f.*, s.name AS subject_name, COALESCE(t.title, u.name, s.name) AS title
          FROM study_sessions f
          JOIN subjects s ON s.id = f.subject_id
@@ -30,7 +33,18 @@ export function createSessionRepository(db: Database, stamp: Stamp = defaultStam
          LEFT JOIN units u ON u.id = f.unit_id
          WHERE f.ended_at IS NULL`
       );
-      return row ? toSession(row) : null;
+      return row
+        ? { ...toSession(row), subjectName: row.subject_name, title: row.title }
+        : null;
+    },
+
+    /** Sessions started at this ISO time or later. */
+    async listSince(startedAt: string): Promise<StudySession[]> {
+      const rows = await db.getAllAsync<SessionRow>(
+        'SELECT * FROM study_sessions WHERE started_at >= ? ORDER BY started_at',
+        startedAt
+      );
+      return rows.map(toSession);
     },
 
     /** Fails if another session is running. */
@@ -67,7 +81,7 @@ export function createSessionRepository(db: Database, stamp: Stamp = defaultStam
   };
 }
 
-function toSession(row: SessionRow): SessionWithNames {
+function toSession(row: SessionRow): StudySession {
   return {
     id: row.id,
     subjectId: row.subject_id,
@@ -79,7 +93,5 @@ function toSession(row: SessionRow): SessionWithNames {
     endedAt: row.ended_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
-    subjectName: row.subject_name,
-    title: row.title,
   };
 }
