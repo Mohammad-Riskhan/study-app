@@ -59,6 +59,6 @@ P1–P7 are built; `docs/release-checklist.md` lists what still needs a phone or
 
 ## Git
 
-GitHub Flow: branch from `main` as `feature/`, `fix/`, `refactor/`, `docs/` or `chore/`, use Conventional Commits, and merge with a merge commit.
+Branch from `development`, never from `main`, as `feat/feature_name` (or `fix/`, `refactor/`, `docs/`, `chore/`, with underscores). Use Conventional Commits, and merge back into `development` with a merge commit. `main` changes only for a release or a `hotfix/`. Details: `docs/architecture.md`, section 10.
 
 The parent folder is a separate git repository that records this one only as a link. Run git commands from this folder.
