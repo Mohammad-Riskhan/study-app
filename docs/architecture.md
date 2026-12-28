@@ -154,29 +154,53 @@ erDiagram
 | Screen flow | Real screens, hooks and repositories together | React Native Testing Library |
 | Manual | Each phase on Android and iOS, light and dark | Checklist |
 
-GitHub Actions runs lint, typecheck and tests on every pull request and on `main`. ESLint import rules in `eslint.config.js` enforce the layer table in section 3.
+GitHub Actions runs lint, typecheck and tests on every pull request, and on every push to `main` and `development`. ESLint import rules in `eslint.config.js` enforce the layer table in section 3.
 
 ## 10. Git workflow
 
-The project uses **GitHub Flow**: `main` always works, and each change is made on a short-lived branch.
+The project uses a simplified **Git Flow** with two permanent branches. Each change is made on a short-lived branch from `development`.
+
+```mermaid
+gitGraph
+  commit id: "release"
+  branch development
+  branch feat/home_widget
+  commit id: "feat: ..."
+  checkout development
+  merge feat/home_widget
+  checkout main
+  merge development tag: "v1.0.0"
+```
+
+| Permanent branch | Holds |
+| --- | --- |
+| `main` | Released, working versions only |
+| `development` | Finished changes waiting for the next release |
+
+Short-lived branches are named `type/short_name`, in lower case with underscores:
 
 | Branch | Use | Example |
 | --- | --- | --- |
-| `feature/` | New behaviour | `feature/sqlite-setup` |
-| `fix/` | Bug fix | `fix/overdue-completed-tasks` |
-| `refactor/` | Same behaviour, better code | `refactor/theme-tokens` |
-| `docs/` | Documentation | `docs/architecture` |
-| `chore/` | Tools and dependencies | `chore/eslint` |
+| `feat/` | New behaviour | `feat/home_widget` |
+| `fix/` | Bug fix | `fix/overdue_completed_tasks` |
+| `refactor/` | Same behaviour, better code | `refactor/theme_tokens` |
+| `docs/` | Documentation | `docs/git_workflow` |
+| `chore/` | Tools and dependencies | `chore/update_packages` |
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org): `type(scope): what changed`, for example `feat(tasks): add due date filter`. One commit holds one idea.
 
 For each change:
 
-1. Branch from an up-to-date `main`.
+1. Branch from an up-to-date `development`.
 2. Commit in small steps.
-3. Open a pull request, and check lint, typecheck and tests.
+3. Open a pull request into `development`, and check lint, typecheck and tests.
 4. Merge with a merge commit, so the branch stays visible in the history.
-5. Tag the end of each phase, starting with `v0.2.0` for P2 and reaching `v1.0.0` at P7.
+
+To release, merge `development` into `main` with a merge commit and tag it, starting with `v1.0.0`.
+
+An urgent fix to a released version branches from `main` as `hotfix/`, and is merged into both `main` and `development`.
+
+History before 28 December 2026 used GitHub Flow, with `feature/` branches merged straight into `main`.
 
 ## 11. Decisions
 
