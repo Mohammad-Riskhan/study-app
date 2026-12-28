@@ -1,21 +1,21 @@
 {
   "expo": {
-    "name": "StudyPlanner",
+    "name": "Study Planner",
     "slug": "StudyPlanner",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/icon/icon.png",
     "scheme": "studyplanner",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "bundleIdentifier": "com.studyplanner.alevel"
     },
     "android": {
+      "package": "com.studyplanner.alevel",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#2563EB",
+        "foregroundImage": "./assets/icon/adaptive-foreground.png",
+        "monochromeImage": "./assets/icon/adaptive-foreground.png"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -24,9 +24,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#2563EB",
+          "image": "./assets/icon/splash.png",
+          "imageWidth": 120
         }
       ],
       "expo-status-bar",
@@ -34,7 +34,7 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/images/android-icon-monochrome.png",
+          "icon": "./assets/icon/notification.png",
           "color": "#2563EB",
           "enableRemoteNotifications": false
         }
