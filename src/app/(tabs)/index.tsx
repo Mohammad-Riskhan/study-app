@@ -11,11 +11,12 @@ import { LoadState } from '@/components/ui/load-state';
 import { useNow } from '@/hooks/use-now';
 import { usePlan } from '@/hooks/use-plan';
 import { useTheme } from '@/hooks/use-theme';
+import { withoutMissedToday } from '@/services/attendance';
 import { summariseDay } from '@/services/day-summary';
 import { getNextAction, isSnoozed, type NextAction } from '@/services/next-action';
 import { isPast } from '@/services/revision-pace';
 import { groupTasks } from '@/services/task-list';
-import { formatTodayDate } from '@/utils/date';
+import { dateToDay, formatTodayDate } from '@/utils/date';
 
 export default function TodayScreen() {
   const { colors, spacing, typography } = useTheme();
@@ -28,13 +29,15 @@ export default function TodayScreen() {
     snoozeTask,
     toggleRevised,
     snoozeUnit,
+    markMissed,
   } = usePlan();
 
   if (!plan) return <LoadState error={error} onRetry={reload} />;
 
   const { tasks, exams, session } = plan;
-  const action = getNextAction(now, plan);
-  const facts = summariseDay(now, plan);
+  const today = { tasks, exams, slots: withoutMissedToday(plan.slots, plan.missed, now) };
+  const action = getNextAction(now, today);
+  const facts = summariseDay(now, today);
   const isAnythingSetAside =
     tasks.some((task) => task.completedAt === null && isSnoozed(task, now)) ||
     exams.some(
@@ -107,6 +110,9 @@ export default function TodayScreen() {
           <NowCard
             action={action}
             onDone={() => void complete(action)}
+            onMissed={() => {
+              if (action.kind === 'class') void markMissed(action.slot, dateToDay(now));
+            }}
             onNotNow={() => void setAside(action)}
             onOpen={() => open(action)}
             onStart={() => start(action)}

@@ -60,6 +60,18 @@ export function combineDateAndTime(day: Date, time: Date): Date {
   );
 }
 
+/** A local date as "YYYY-MM-DD". These sort in date order. */
+export function dateToDay(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** Midnight at the start of a local "YYYY-MM-DD". */
+export function dayToDate(day: string): Date {
+  const [year, month, date] = day.split('-').map(Number);
+  return new Date(year, month - 1, date);
+}
+
 /** "14:00" as "2:00 PM" */
 export function formatClock(time: string): string {
   return formatTime(clockToDate(time));

@@ -113,6 +113,14 @@ export interface SlotWithSubject extends TimetableSlot {
   subjectColor: string | null;
 }
 
+/** One class the student did not go to. */
+export interface MissedClass {
+  id: string;
+  slotId: string;
+  day: string; // Local "YYYY-MM-DD"
+  taskId: string | null; // The catch-up task, unless deleted or never made
+}
+
 /** How much would be deleted along with a subject. */
 export interface SubjectContents {
   units: number;

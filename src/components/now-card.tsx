@@ -13,9 +13,11 @@ interface NowCardProps {
   onOpen: () => void;
   onDone: () => void;
   onNotNow: () => void;
+  /** For a class the student is not going to. */
+  onMissed: () => void;
 }
 
-export function NowCard({ action, onStart, onOpen, onDone, onNotNow }: NowCardProps) {
+export function NowCard({ action, onStart, onOpen, onDone, onNotNow, onMissed }: NowCardProps) {
   const { colors, radius, spacing, typography } = useTheme();
   const { title, detail } = describe(action);
 
@@ -65,7 +67,9 @@ export function NowCard({ action, onStart, onOpen, onDone, onNotNow }: NowCardPr
       <Text style={[styles.reason, { color: colors.text, fontSize: typography.base }]}>
         {action.reason}
       </Text>
-      {action.kind !== 'class' && (
+      {action.kind === 'class' ? (
+        <Button label="I’m missing this class" variant="secondary" onPress={onMissed} />
+      ) : (
         <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
           <Button label="Start" onPress={onStart} />
           <View style={[styles.row, { gap: spacing.sm }]}>
