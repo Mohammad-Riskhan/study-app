@@ -1,6 +1,6 @@
 # Study Planner: Product and Technical Spec
 
-Updated 28 Dec 2026. Section 2 describes what exists today. Everything from section 3 on is the plan.
+Updated 28 Dec 2026. Section 2 lists what is built; the rest describes how it should work.
 
 **Decisions made**
 
@@ -31,7 +31,7 @@ Principles:
 
 ## 2. What exists today
 
-Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router with typed routes, React Compiler on. P1 to P6 are built.
+Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router with typed routes, React Compiler on. All seven phases are built.
 
 | Area | State |
 | --- | --- |
@@ -48,6 +48,9 @@ Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router with 
 | Focus sessions: 25, 45 or 60 minutes, "Finished it?" at the end | Working |
 | Reminders for tasks, exams, classes, mornings and focus sessions | Working in tests; delivery still to be checked on real phones |
 | Theme choice: same as phone, light or dark | Working |
+| Backup: export, restore, delete all data | Working in tests; the share sheet and file picker still to be checked on real phones |
+| Sample data for an empty app | Working |
+| App icon, splash screen and APK build profile | Set up; no build made yet |
 
 ### 2.1 Known gaps
 
@@ -55,6 +58,7 @@ Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router with 
 - Units added to a subject later are not added to its existing exams; edit the exam to include them.
 - Morning summaries are planned 7 days ahead, so they stop if the app is not opened for a week.
 - Undoing the deletion of a task, or of an exam, does not reconnect its past focus sessions. Their time still counts for the subject.
+- The app has not been run on a real phone yet. The [release checklist](release-checklist.md) lists what to check.
 
 ### 2.2 Repository
 
@@ -109,7 +113,7 @@ Within an exam, weak units come first, then syllabus order. Units use 45 minutes
 
 - Add, edit and delete subjects, with a name and colour. Names are unique, ignoring case.
 - Each subject has a list of syllabus **units**, in order, each rated weak, okay or strong. Paste a list to add many at once, one per line.
-- Units belong to the subject, not to an exam, because the same unit appears in term tests and in the final exam. This replaces the current `Topic` type.
+- Units belong to the subject, not to an exam, because the same unit appears in term tests and in the final exam.
 - Opened from Settings → Subjects. Every subject picker also has "+ New subject".
 - Deleting shows what goes with it: "This also deletes 4 tasks, 1 exam and 3 classes."
 
@@ -180,10 +184,10 @@ It gives one suggestion for the coming week, the first that applies: an exam wit
 
 ### 4.9 Settings
 
-Theme (system, light, dark), reminder defaults, subjects, export and import of a backup file, load sample data, delete all data, about.
+Theme (system, light, dark), reminder defaults, subjects, weekly review, export and restore of a backup file, and delete all data.
 
-- **Backup** matters because data exists only on the phone.
-- **Sample data** lets someone reviewing the portfolio see a full app straight away. It is loaded only on request, is labelled as sample data, and is offered only when the app is empty.
+- **Backup** matters because data exists only on the phone. A backup is checked in full before it replaces anything, and restoring replaces everything rather than merging.
+- **Sample data** lets someone reviewing the portfolio see a full app straight away. It is loaded only on request, is labelled as sample data, and is offered on Today only when the app is empty.
 
 ## 5. Ideas for after v1
 
@@ -259,7 +263,7 @@ Rules:
 | **P4** Timetable and exams | Slots, exams, unit revision, full Now card rules | Done in code and tests; still to be checked on real phones |
 | **P5** Reminders and focus | Notifications, focus sessions, theme choice | Done in code and tests; still to be checked on real phones |
 | **P6** A/L tools | Past papers, missed classes, weekly review | Done in code and tests; still to be checked on real phones |
-| **P7** Portfolio release | Backup, sample data, accessibility, section 9 | Someone new can understand and try the app from the README alone |
+| **P7** Portfolio release | Backup, sample data, accessibility, section 9 | Built. Phone checks, the APK, screenshots and student testing are in the [release checklist](release-checklist.md) |
 
 P2 to P4 already make a presentable portfolio piece. Show P3 to a few A/L students, and change the Now card early if it does not help them.
 

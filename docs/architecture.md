@@ -4,8 +4,6 @@ This document says how the code is organised and why. What the app does is in [s
 
 The app uses a **layered architecture with a repository pattern**, following the dependency rule from Clean Architecture: business rules do not depend on the screen, the database or the phone.
 
-Items marked *planned* do not exist yet.
-
 ## 1. Goals
 
 | Goal | What it means here |
@@ -46,12 +44,12 @@ Arrows show which layer may import which. Any layer may also use domain types an
 | Presentation | `src/app` | Routes and screen layout | Contain SQL or business rules |
 | Presentation | `src/components` | Reusable UI; receives data through props | Load data |
 | Application | `src/hooks` | Load data for a screen; hold loading and error state | Contain SQL |
-| Application | `src/use-cases` | Work that spans several parts: opening the app, finishing a focus session, missing a class, logging a paper, syncing reminders | Import React |
+| Application | `src/use-cases` | Work that spans several parts: opening the app, finishing a focus session, missing a class, logging a paper, backup, sample data, syncing reminders | Import React |
 | Domain | `src/services` | Pure rules: next action, free time, revision pace, task grouping | Read the clock, database or phone |
 | Domain | `src/types` | Shared types | Import from any other layer |
 | Data | `src/repositories` | The only place with SQL; converts rows to domain types | Decide business rules |
 | Data | `src/db` | Opening the database and running migrations | Be imported by screens |
-| Platform | `src/platform` | Wrappers for notifications and the app theme; later also files | Decide business rules |
+| Platform | `src/platform` | Wrappers for notifications, the app theme and files | Decide business rules |
 
 `src/constants` and `src/utils` hold theme tokens and small pure helpers that any layer may use. The one exception to the table is `src/app/_layout.tsx`, which sets up the database provider and opens the app through `startApp`.
 
@@ -67,11 +65,11 @@ src/
     subjects/
     ui/            generic building blocks
   hooks/           use-subjects.ts, use-theme.ts
-  use-cases/       start-app.ts, finish-session.ts, miss-class.ts, log-paper.ts, sync-reminders.ts
+  use-cases/       start-app.ts, finish-session.ts, miss-class.ts, log-paper.ts, backup.ts, sample-data.ts, sync-reminders.ts
   services/        next-action.ts, timetable.ts, revision-pace.ts, task-list.ts and others
   repositories/    one per main table
   db/              client.ts, migrations/
-  platform/        notifications.ts, appearance.ts
+  platform/        notifications.ts, appearance.ts, files.ts
   types/
   constants/
   utils/
@@ -128,6 +126,7 @@ erDiagram
 
 - Migrations are numbered, tracked with `PRAGMA user_version`, and run before the first screen. A released migration is never edited; a new one is added.
 - `PRAGMA foreign_keys = ON` is set each time the database opens. Writes that rely on cascades use `withTransactionAsync()`, because the exclusive version opens a connection without that setting.
+- `BACKUP_TABLES` in `src/constants/backup.ts` lists every table a backup holds. A new table must be added there.
 - User input is always passed as query parameters, never joined into SQL text.
 
 ## 7. Errors
@@ -192,9 +191,3 @@ For each change:
 | Rules, not AI, for the Now card | Instant, offline, testable, can explain itself | Weights need tuning by hand |
 
 Reconsider feature folders if a layer grows past about 30 files, and a state library if reloading becomes visibly slow.
-
-## 12. Gap between today and this design
-
-| Today | Needed | Phase |
-| --- | --- | --- |
-| No backup of the data on the phone | Export and import, through a file wrapper in `src/platform` | P7 |
