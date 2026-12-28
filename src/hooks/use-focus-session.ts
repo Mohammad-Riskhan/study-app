@@ -9,6 +9,7 @@ import { createUnitRepository } from '@/repositories/unit.repository';
 import type { FocusTarget, SessionOutcome, SessionWithNames } from '@/types';
 import { finishSession, setItemDone } from '@/use-cases/finish-session';
 
+import { notifyWritten } from './data-changed';
 import { useFocusedQuery } from './use-focused-query';
 import { useUndo } from './use-undo';
 
@@ -48,14 +49,17 @@ export function useFocusSession({ subjectId, taskId, unitId, examId }: Partial<F
     isLoading,
     reload,
 
-    start: (minutes: number) =>
-      run(async () => {
-        if (!subjectId) return;
-        await sessions.start(
-          { subjectId, taskId: taskId ?? null, unitId: unitId ?? null, examId: examId ?? null },
-          minutes
-        );
-      }),
+    async start(minutes: number): Promise<void> {
+      if (!subjectId) return;
+      const target = {
+        subjectId,
+        taskId: taskId ?? null,
+        unitId: unitId ?? null,
+        examId: examId ?? null,
+      };
+      // The end of a session is announced with a notification.
+      if (await run(() => sessions.start(target, minutes))) notifyWritten({ mayAsk: true });
+    },
 
     /** Resolves to true once saved. */
     async finish(session: SessionWithNames, outcome: SessionOutcome): Promise<boolean> {

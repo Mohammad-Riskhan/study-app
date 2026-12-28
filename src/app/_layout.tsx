@@ -5,11 +5,20 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { UndoProvider } from '@/components/ui/undo-provider';
 import { DATABASE_NAME } from '@/db/client';
+import { useReminderSync } from '@/hooks/use-reminder-sync';
+import { useReminderTaps } from '@/hooks/use-reminder-taps';
 import { useTheme } from '@/hooks/use-theme';
 import { startApp } from '@/use-cases/start-app';
 
 // Shows a retry screen if the database cannot be opened or migrated.
 export { ErrorBoundary } from 'expo-router';
+
+/** Needs the database, so it sits inside the provider. After the stack, so taps can navigate. */
+function Reminders() {
+  useReminderSync();
+  useReminderTaps();
+  return null;
+}
 
 export default function RootLayout() {
   const { colors, isDark } = useTheme();
@@ -71,6 +80,7 @@ export default function RootLayout() {
                 options={{ presentation: 'modal', title: 'Edit subject' }}
               />
             </Stack>
+            <Reminders />
           </UndoProvider>
         </SQLiteProvider>
       </ThemeProvider>

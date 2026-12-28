@@ -152,4 +152,22 @@ export type ThemeChoice = 'system' | 'light' | 'dark';
 
 export interface Settings {
   theme: ThemeChoice;
+  taskReminders: boolean;
+  examReminders: boolean;
+  classReminders: boolean;
+  morningSummary: boolean;
+  morningTime: string; // "HH:mm" (24-hour)
 }
+
+/** A notification the phone should show. Weekly ones repeat until cancelled. */
+export interface Reminder {
+  id: string;
+  title: string;
+  body: string;
+  /** The screen that opens when it is tapped. */
+  url: string;
+  when: { at: string } | { dayOfWeek: number; time: string }; // ISO string, or a weekly time
+}
+
+/** Whether the phone lets the app show notifications, or lets it ask. */
+export type NotificationPermission = 'granted' | 'can_ask' | 'blocked';
