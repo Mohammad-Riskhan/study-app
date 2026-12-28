@@ -4,7 +4,7 @@ An offline-first study planner for A/L students, built with Expo and React Nativ
 
 ## Status
 
-In development. Subjects, syllabus units, tasks, exams, the timetable and the Now card work, and data is saved on the phone. Focus sessions, reminders and a theme choice are built too. Past papers and the weekly review come next. The build plan is in the [spec](docs/spec.md#7-build-plan).
+In development. Subjects, syllabus units, tasks, exams, the timetable and the Now card work, and data is saved on the phone. Focus sessions, reminders, past papers, missed classes and the weekly review are built too. Backup, sample data and release work come next. The build plan is in the [spec](docs/spec.md#7-build-plan).
 
 ## Run it
 

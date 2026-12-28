@@ -46,7 +46,7 @@ Arrows show which layer may import which. Any layer may also use domain types an
 | Presentation | `src/app` | Routes and screen layout | Contain SQL or business rules |
 | Presentation | `src/components` | Reusable UI; receives data through props | Load data |
 | Application | `src/hooks` | Load data for a screen; hold loading and error state | Contain SQL |
-| Application | `src/use-cases` | Work that spans several parts: opening the app, finishing a focus session, syncing reminders | Import React |
+| Application | `src/use-cases` | Work that spans several parts: opening the app, finishing a focus session, missing a class, logging a paper, syncing reminders | Import React |
 | Domain | `src/services` | Pure rules: next action, free time, revision pace, task grouping | Read the clock, database or phone |
 | Domain | `src/types` | Shared types | Import from any other layer |
 | Data | `src/repositories` | The only place with SQL; converts rows to domain types | Decide business rules |
@@ -67,7 +67,7 @@ src/
     subjects/
     ui/            generic building blocks
   hooks/           use-subjects.ts, use-theme.ts
-  use-cases/       start-app.ts, finish-session.ts, sync-reminders.ts
+  use-cases/       start-app.ts, finish-session.ts, miss-class.ts, log-paper.ts, sync-reminders.ts
   services/        next-action.ts, timetable.ts, revision-pace.ts, task-list.ts and others
   repositories/    one per main table
   db/              client.ts, migrations/
@@ -188,6 +188,7 @@ For each change:
 | SQL behind repositories, no ORM | Few tables, simple queries, one less dependency | Rows are mapped to types by hand |
 | No global state library | SQLite already holds shared data | Screens reload on focus |
 | Compare all reminders after each write, not ids stored on each item | No action can forget to cancel a reminder; a missed update repairs itself | Reads the whole plan on every write |
+| Marks chart drawn with plain views, not a chart library | Bars are all it needs, and nothing native is added | A more complex chart would need a library |
 | Rules, not AI, for the Now card | Instant, offline, testable, can explain itself | Weights need tuning by hand |
 
 Reconsider feature folders if a layer grows past about 30 files, and a state library if reloading becomes visibly slow.
