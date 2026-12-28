@@ -44,6 +44,7 @@ export function MarksChart({ chart }: { chart: PaperChart }) {
               <View key={paper.id} style={styles.column}>
                 {(index === 0 || index === lastIndex) && (
                   <Text
+                    maxFontSizeMultiplier={1.2}
                     numberOfLines={1}
                     style={[styles.number, { color: colors.text, fontSize: typography.xs }]}
                   >
@@ -64,10 +65,16 @@ export function MarksChart({ chart }: { chart: PaperChart }) {
               </View>
             ))}
           </View>
-          <Text style={[styles.scale, caption, { bottom: PLOT_HEIGHT - typography.xs / 2 }]}>
+          <Text
+            maxFontSizeMultiplier={1.2}
+            style={[styles.scale, caption, { bottom: PLOT_HEIGHT - typography.xs / 2 }]}
+          >
             100
           </Text>
-          <Text style={[styles.scale, caption, { bottom: (PLOT_HEIGHT - typography.xs) / 2 }]}>
+          <Text
+            maxFontSizeMultiplier={1.2}
+            style={[styles.scale, caption, { bottom: (PLOT_HEIGHT - typography.xs) / 2 }]}
+          >
             50
           </Text>
         </View>

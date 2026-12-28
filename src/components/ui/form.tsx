@@ -1,5 +1,14 @@
-import type { PropsWithChildren, ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
+import { type PropsWithChildren, type ReactNode, useEffect } from 'react';
+import {
+  AccessibilityInfo,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  type TextInputProps,
+  View,
+} from 'react-native';
 
 import { useTheme } from '@/hooks/use-theme';
 
@@ -25,6 +34,11 @@ export function Form({
 }: PropsWithChildren<FormProps>) {
   const { colors, spacing, typography } = useTheme();
 
+  // Android reads out alerts by itself; iOS does not.
+  useEffect(() => {
+    if (error && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(error);
+  }, [error]);
+
   return (
     <ScrollView
       automaticallyAdjustKeyboardInsets
@@ -36,6 +50,7 @@ export function Form({
       <View style={{ gap: spacing.sm }}>
         {error && (
           <Text
+            accessibilityLiveRegion="assertive"
             accessibilityRole="alert"
             style={{ color: colors.overdue, fontSize: typography.sm }}
           >

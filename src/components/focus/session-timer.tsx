@@ -29,6 +29,9 @@ export function SessionTimer({ session, onDone, onNotYet, onMore }: SessionTimer
         <Text
           accessibilityLabel={isOver ? 'Time’s up' : `${Math.ceil(left / 60)} minutes left`}
           accessibilityRole="timer"
+          adjustsFontSizeToFit
+          maxFontSizeMultiplier={1.5}
+          numberOfLines={1}
           style={[styles.countdown, { color: colors.text }]}
         >
           {formatCountdown(left)}
