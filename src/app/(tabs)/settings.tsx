@@ -1,190 +1,109 @@
-import React from 'react';
-import { Pressable, View, Text, StyleSheet, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Card } from '@/components/ui/card';
+import { ChoiceChips } from '@/components/ui/choice-chips';
+import { LoadState } from '@/components/ui/load-state';
+import { useSettings } from '@/hooks/use-settings';
 import { useTheme } from '@/hooks/use-theme';
+import type { ThemeChoice } from '@/types';
+
+const THEMES: { value: ThemeChoice; label: string }[] = [
+  { value: 'system', label: 'Same as phone' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
 
 export default function SettingsScreen() {
-  const { colors, isDark, spacing, radius, typography } = useTheme();
+  const { colors, radius, spacing, typography } = useTheme();
+  const { settings, error, reload, setTheme } = useSettings();
+
+  if (!settings) return <LoadState error={error} onRetry={reload} />;
+
+  const caption = { color: colors.textSecondary, fontSize: typography.sm };
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]} edges={['top']}>
-      <ScrollView contentContainerStyle={[styles.container, { padding: spacing.md, paddingBottom: spacing.xl }]}>
-        <View style={styles.header}>
-          <Text style={[styles.title, { color: colors.text, fontSize: typography.xxl }]}>
-            Settings
-          </Text>
-          <Text style={[styles.subtitle, { color: colors.textSecondary, fontSize: typography.sm }]}>
-            Preferences & application info
-          </Text>
-        </View>
+    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.background }]}>
+      <ScrollView contentContainerStyle={{ gap: spacing.md, padding: spacing.md }}>
+        <Text
+          accessibilityRole="header"
+          style={[styles.title, { color: colors.text, fontSize: typography.xxl }]}
+        >
+          Settings
+        </Text>
 
-        {/* Subjects */}
+        {error && (
+          <Text
+            accessibilityRole="alert"
+            style={{ color: colors.overdue, fontSize: typography.sm }}
+          >
+            {error}
+          </Text>
+        )}
+
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push('/subjects')}
           style={({ pressed }) => [
-            styles.card,
-            styles.settingRow,
+            styles.link,
             {
               backgroundColor: colors.card,
               borderColor: colors.border,
               borderRadius: radius.md,
-              padding: spacing.md,
-              marginBottom: spacing.md,
               opacity: pressed ? 0.8 : 1,
+              padding: spacing.md,
             },
           ]}
         >
-          <Text style={[styles.cardHeader, { color: colors.text, fontSize: typography.base }]}>
-            📚 Subjects & Units
+          <Text style={[styles.linkText, { color: colors.text, fontSize: typography.base }]}>
+            Subjects and units
           </Text>
           <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
         </Pressable>
 
-        {/* Theme Status Card */}
-        <View
-          style={[
-            styles.card,
-            {
-              backgroundColor: colors.card,
-              borderColor: colors.border,
-              borderRadius: radius.md,
-              padding: spacing.md,
-              marginBottom: spacing.md,
-            },
-          ]}
-        >
-          <Text style={[styles.cardHeader, { color: colors.text, fontSize: typography.base }]}>
-            🎨 Appearance
-          </Text>
-          <View style={[styles.settingRow, { marginTop: spacing.sm }]}>
-            <Text style={[styles.settingLabel, { color: colors.textSecondary, fontSize: typography.sm }]}>
-              Theme Mode
-            </Text>
-            <View style={[styles.badge, { backgroundColor: colors.primaryLight }]}>
-              <Text style={[styles.badgeText, { color: colors.primary, fontSize: typography.xs }]}>
-                {isDark ? 'Dark Theme Active' : 'Light Theme Active'}
-              </Text>
-            </View>
-          </View>
-          <Text style={[styles.caption, { color: colors.textSecondary, fontSize: typography.xs, marginTop: spacing.xs }]}>
-            The app automatically responds to your device&apos;s system theme.
-          </Text>
-        </View>
+        <Card title="Appearance">
+          <ChoiceChips
+            label="Theme"
+            options={THEMES}
+            selected={settings.theme}
+            onSelect={(theme) => void setTheme(theme)}
+          />
+        </Card>
 
-        {/* Offline Storage Status */}
-        <View
-          style={[
-            styles.card,
-            {
-              backgroundColor: colors.card,
-              borderColor: colors.border,
-              borderRadius: radius.md,
-              padding: spacing.md,
-              marginBottom: spacing.md,
-            },
-          ]}
-        >
-          <Text style={[styles.cardHeader, { color: colors.text, fontSize: typography.base }]}>
-            💾 Local Database
+        <Card title="Your data">
+          <Text style={caption}>
+            Everything is saved on this phone only. No account or internet is needed.
           </Text>
-          <View style={[styles.settingRow, { marginTop: spacing.sm }]}>
-            <Text style={[styles.settingLabel, { color: colors.textSecondary, fontSize: typography.sm }]}>
-              Storage Engine
-            </Text>
-            <View style={[styles.badge, { backgroundColor: colors.successLight }]}>
-              <Text style={[styles.badgeText, { color: colors.successText, fontSize: typography.xs }]}>
-                SQLite (Offline-First)
-              </Text>
-            </View>
-          </View>
-          <Text style={[styles.caption, { color: colors.textSecondary, fontSize: typography.xs, marginTop: spacing.xs }]}>
-            All your data is stored locally on this phone. No internet required.
-          </Text>
-        </View>
+        </Card>
 
-        {/* About App */}
-        <View
-          style={[
-            styles.card,
-            {
-              backgroundColor: colors.card,
-              borderColor: colors.border,
-              borderRadius: radius.md,
-              padding: spacing.md,
-            },
-          ]}
-        >
-          <Text style={[styles.cardHeader, { color: colors.text, fontSize: typography.base }]}>
-            📱 About Study Planner
+        <Card title="About Study Planner">
+          <Text style={caption}>
+            Version 1.0.0. Helps A/L students decide what to do now, from their subjects, tasks,
+            exams and timetable.
           </Text>
-          <Text style={[styles.versionText, { color: colors.textSecondary, fontSize: typography.sm, marginTop: spacing.xs }]}>
-            Version 1.0.0
-          </Text>
-          <Text style={[styles.aboutText, { color: colors.textSecondary, fontSize: typography.xs, marginTop: spacing.xs }]}>
-            Designed for A/L students to track subjects, tasks, exams, and weekly timetables.
-          </Text>
-        </View>
+        </Card>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  screen: {
     flex: 1,
-  },
-  container: {
-    flexGrow: 1,
-  },
-  header: {
-    marginBottom: 16,
-    marginTop: 8,
   },
   title: {
     fontWeight: '800',
-    letterSpacing: -0.5,
   },
-  subtitle: {
-    marginTop: 4,
-  },
-  card: {
-    borderWidth: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  cardHeader: {
-    fontWeight: '700',
-  },
-  settingRow: {
+  link: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    minHeight: 48,
   },
-  settingLabel: {
-    fontWeight: '500',
-  },
-  badge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-  badgeText: {
+  linkText: {
     fontWeight: '700',
-  },
-  caption: {
-    lineHeight: 16,
-  },
-  versionText: {
-    fontWeight: '600',
-  },
-  aboutText: {
-    lineHeight: 16,
   },
 });
-

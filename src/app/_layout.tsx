@@ -4,8 +4,9 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { UndoProvider } from '@/components/ui/undo-provider';
-import { DATABASE_NAME, prepareDatabase } from '@/db/client';
+import { DATABASE_NAME } from '@/db/client';
 import { useTheme } from '@/hooks/use-theme';
+import { startApp } from '@/use-cases/start-app';
 
 // Shows a retry screen if the database cannot be opened or migrated.
 export { ErrorBoundary } from 'expo-router';
@@ -29,7 +30,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider value={navigationTheme}>
         <StatusBar style={isDark ? 'light' : 'dark'} />
-        <SQLiteProvider databaseName={DATABASE_NAME} onInit={prepareDatabase}>
+        <SQLiteProvider databaseName={DATABASE_NAME} onInit={startApp}>
           <UndoProvider>
             <Stack>
               <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Back' }} />

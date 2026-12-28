@@ -120,3 +120,9 @@ export interface SubjectContents {
   exams: number;
   slots: number;
 }
+
+export type ThemeChoice = 'system' | 'light' | 'dark';
+
+export interface Settings {
+  theme: ThemeChoice;
+}
