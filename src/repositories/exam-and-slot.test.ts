@@ -145,6 +145,7 @@ it('counts and deletes everything under a subject', async () => {
     exams: 1,
     slots: 1,
     sessions: 0,
+    papers: 0,
   });
   await subjects.remove('id-1');
   expect(await exams.list()).toEqual([]);

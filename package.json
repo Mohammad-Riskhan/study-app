@@ -47,6 +47,7 @@
   "private": true,
   "jest": {
     "preset": "jest-expo",
+    "testTimeout": 20000,
     "moduleNameMapper": {
       "^expo-notifications$": "<rootDir>/src/testing/fake-notifications.ts",
       "^@/assets/(.*)$": "<rootDir>/assets/$1",

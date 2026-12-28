@@ -43,6 +43,7 @@ export default function SubjectScreen() {
       plural(contents.exams, 'exam'),
       plural(contents.slots, 'timetable slot'),
       plural(contents.sessions, 'study session'),
+      plural(contents.papers, 'paper'),
     ].filter(Boolean);
     const message =
       parts.length > 0
@@ -81,6 +82,11 @@ export default function SubjectScreen() {
                 {error}
               </Text>
             )}
+            <Button
+              label={contents.papers > 0 ? `Papers done (${contents.papers})` : 'Papers done'}
+              variant="secondary"
+              onPress={() => router.push({ pathname: '/subjects/[id]/papers', params: { id } })}
+            />
             <AddUnits existingNames={units.map((unit) => unit.name)} onAdd={addUnits} />
             <Text
               accessibilityRole="header"

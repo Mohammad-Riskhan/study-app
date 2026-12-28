@@ -76,6 +76,20 @@ export function DateTimeField({ label, value, onChange }: DateTimeFieldProps) {
   );
 }
 
+/** A date without a time. The value keeps the time it came with. */
+export function DateField({ label, value, onChange }: DateTimeFieldProps) {
+  return (
+    <View style={styles.row}>
+      <Picker
+        label={label}
+        mode="date"
+        value={value}
+        onChange={(day) => onChange(combineDateAndTime(day, value))}
+      />
+    </View>
+  );
+}
+
 interface TimeFieldProps {
   label: string;
   /** "HH:mm" */

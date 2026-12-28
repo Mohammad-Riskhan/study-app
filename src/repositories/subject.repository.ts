@@ -47,12 +47,13 @@ export function createSubjectRepository(db: Database, stamp: Stamp = defaultStam
                 (SELECT COUNT(*) FROM tasks WHERE subject_id = s.id) AS tasks,
                 (SELECT COUNT(*) FROM exams WHERE subject_id = s.id) AS exams,
                 (SELECT COUNT(*) FROM timetable_slots WHERE subject_id = s.id) AS slots,
-                (SELECT COUNT(*) FROM study_sessions WHERE subject_id = s.id) AS sessions
+                (SELECT COUNT(*) FROM study_sessions WHERE subject_id = s.id) AS sessions,
+                (SELECT COUNT(*) FROM paper_attempts WHERE subject_id = s.id) AS papers
          FROM subjects s
          WHERE s.id = ?`,
         id
       );
-      return row ?? { units: 0, tasks: 0, exams: 0, slots: 0, sessions: 0 };
+      return row ?? { units: 0, tasks: 0, exams: 0, slots: 0, sessions: 0, papers: 0 };
     },
 
     async create({ name, color }: SubjectInput): Promise<void> {

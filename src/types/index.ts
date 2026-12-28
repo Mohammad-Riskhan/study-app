@@ -121,6 +121,27 @@ export interface MissedClass {
   taskId: string | null; // The catch-up task, unless deleted or never made
 }
 
+export type PaperType = 'past' | 'model' | 'term_test';
+
+/** MCQ and written marks are kept apart, because they are not comparable. */
+export type PaperPart = 'mcq' | 'written' | 'full';
+
+/** A paper the student has done, with the marks they entered. */
+export interface Paper {
+  id: string;
+  subjectId: string;
+  year: number;
+  type: PaperType;
+  part: PaperPart;
+  marks: number;
+  totalMarks: number;
+  doneAt: string; // ISO string
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type PaperInput = Omit<Paper, 'id' | 'createdAt' | 'updatedAt'>;
+
 /** How much would be deleted along with a subject. */
 export interface SubjectContents {
   units: number;
@@ -128,6 +149,7 @@ export interface SubjectContents {
   exams: number;
   slots: number;
   sessions: number;
+  papers: number;
 }
 
 /** What a focus session is for: a task, a unit (perhaps for one exam), or a subject. */

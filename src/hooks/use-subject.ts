@@ -27,7 +27,7 @@ export function useSubject(id: string) {
   return {
     subject: data?.subject ?? null,
     units: data?.units ?? [],
-    contents: data?.contents ?? { units: 0, tasks: 0, exams: 0, slots: 0, sessions: 0 },
+    contents: data?.contents ?? { units: 0, tasks: 0, exams: 0, slots: 0, sessions: 0, papers: 0 },
     error,
     isLoading,
     reload,
